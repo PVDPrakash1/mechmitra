@@ -3,87 +3,105 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MechMitra · Voice agent for two-wheeler garages</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffb020'/><path d='M21.5 4.5a6 6 0 0 0-7.3 7.6L4.6 21.7a2.6 2.6 0 0 0 3.7 3.7l9.6-9.6a6 6 0 0 0 7.6-7.3l-3.6 3.6-3.1-.6-.6-3.1z' fill='%231a1200'/></svg>" />
+  <title>MechMitra · Your voice helper for the garage</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><path d='M21.5 4.5a6 6 0 0 0-7.3 7.6L4.6 21.7a2.6 2.6 0 0 0 3.7 3.7l9.6-9.6a6 6 0 0 0 7.6-7.3l-3.6 3.6-3.1-.6-.6-3.1z' fill='white'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans:wght@400;600&family=Noto+Sans+Telugu&family=Noto+Sans+Tamil&family=Noto+Sans+Devanagari&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Tamil&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><path d="M21.5 4.5a6 6 0 0 0-7.3 7.6L4.6 21.7a2.6 2.6 0 0 0 3.7 3.7l9.6-9.6a6 6 0 0 0 7.6-7.3l-3.6 3.6-3.1-.6-.6-3.1z" fill="currentColor"/></svg>
-      </div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M21.5 4.5a6 6 0 0 0-7.3 7.6L4.6 21.7a2.6 2.6 0 0 0 3.7 3.7l9.6-9.6a6 6 0 0 0 7.6-7.3l-3.6 3.6-3.1-.6-.6-3.1z" fill="currentColor"/></svg></div>
       <div>
         <h1>MechMitra</h1>
-        <p id="garageName">Hands-free garage assistant</p>
+        <p id="garageName" data-t="tagline">Your voice helper for the garage</p>
       </div>
     </div>
-    <div class="metrics" id="metrics">
-      <div class="metric"><span class="k">Voice actions today</span><span class="v" id="mActions">0</span></div>
-      <div class="metric"><span class="k">Minutes saved</span><span class="v" id="mSaved">0</span></div>
-      <div class="metric"><span class="k">Billed today</span><span class="v" id="mRevenue">₹0</span></div>
-      <div class="metric"><span class="k">Udhaar outstanding</span><span class="v" id="mUdhaar">₹0</span></div>
-      <div class="metric"><span class="k">Session AI cost</span><span class="v" id="mCost">₹0.00</span></div>
+    <div class="top-right">
+      <div class="lang" role="group" aria-label="Screen language">
+        <button data-lang="en" class="on">English</button>
+        <button data-lang="hi">हिन्दी</button>
+        <button data-lang="te">తెలుగు</button>
+      </div>
+      <div class="conn" id="conn"><span class="dot"></span><span id="connText" data-t="offline">Not connected</span></div>
     </div>
-    <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Offline</span><span class="model" id="modelChip"></span></div>
   </header>
 
+  <section class="today" aria-label="Today">
+    <div class="stat"><span class="ico ico-green">₹</span><div><b id="mRevenue">₹0</b><span data-t="sRevenue">Billed today</span></div></div>
+    <div class="stat"><span class="ico ico-blue">⏱</span><div><b id="mSaved">0 min</b><span data-t="sSaved">Time saved today</span></div></div>
+    <div class="stat"><span class="ico ico-amber">✓</span><div><b id="mActions">0</b><span data-t="sActions">Tasks done by voice</span></div></div>
+    <div class="stat"><span class="ico ico-red">📒</span><div><b id="mUdhaar">₹0</b><span data-t="sUdhaar">Pending credit (udhaar)</span></div></div>
+    <div class="stat"><span class="ico ico-gray">🤖</span><div><b id="mCost">₹0.00</b><span data-t="sCost">AI cost this session</span></div></div>
+  </section>
+
   <main class="grid">
-    <!-- Voice console -->
-    <section class="panel voice">
-      <div class="mic-wrap">
-        <button id="micBtn" class="mic" aria-label="Start talking">
-          <span class="ring" id="ring"></span>
+    <!-- 1. Talk -->
+    <section class="card talk">
+      <div class="step-label"><span>1</span><b data-t="talkTitle">Talk to MechMitra</b></div>
+      <div class="mic-zone">
+        <button id="micBtn" class="mic" aria-label="Tap and speak">
+          <span class="ring r1"></span><span class="ring r2" id="ring"></span>
           <svg viewBox="0 0 24 24" class="mic-icon"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
         </button>
-        <div class="state" id="stateLabel">Tap to start</div>
-        <div class="hint">Speak Hinglish, Tenglish, Tanglish… interrupt any time.</div>
+        <div class="state" id="stateLabel" data-t="tapStart">Tap the button and speak</div>
+        <div class="state-sub" id="stateSub" data-t="tapHint">Speak naturally in Hindi, Telugu, Tamil, English, or a mix.</div>
+        <div class="speed" id="speed" hidden><span data-t="replyIn">Replied in</span> <b id="latNow">—</b></div>
       </div>
 
-      <div class="latency">
-        <div>
-          <div class="k">Voice → voice latency</div>
-          <div class="big"><span id="latNow">—</span><small>ms</small></div>
-          <div class="sub">avg <span id="latAvg">—</span> ms · interruptions <span id="intCount">0</span></div>
+      <div class="try">
+        <div class="try-h" data-t="trySaying">Try saying</div>
+        <div class="chips" id="examples">
+          <button class="ex">“TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai”</button>
+          <button class="ex">“Brake shoe aur oil change daal do”</button>
+          <button class="ex">“Customer ko WhatsApp pe estimate bhej do”</button>
+          <button class="ex">“Bill bana do, 1000 UPI, baaki udhaar”</button>
+          <button class="ex">“Aaj ka hisaab batao”</button>
         </div>
-        <svg id="spark" viewBox="0 0 120 40" preserveAspectRatio="none"></svg>
       </div>
 
-      <div class="noise">
-        <label for="noise">Inject workshop noise into mic stream <b id="noiseVal">off</b></label>
-        <input type="range" id="noise" min="0" max="100" value="0" />
-        <div class="meter"><div id="micLevel"></div></div>
-      </div>
-
+      <div class="convo-h" data-t="convo">Conversation</div>
       <div class="transcript" id="transcript" aria-live="polite">
-        <div class="empty">Live captions appear here.</div>
+        <div class="empty" data-t="convoEmpty">What you say and what MechMitra replies will appear here.</div>
       </div>
       <form class="typebox" id="typeForm">
-        <input id="typeInput" placeholder="Type instead (fallback)…" autocomplete="off" />
-        <button>Send</button>
+        <input id="typeInput" data-tp="typeHere" placeholder="Or type here…" autocomplete="off" />
+        <button data-t="send">Send</button>
       </form>
+
+      <details class="advanced">
+        <summary data-t="advanced">Advanced (for demos)</summary>
+        <div class="adv-body">
+          <label for="noise"><span data-t="noise">Add workshop noise to the mic</span> <b id="noiseVal">off</b></label>
+          <input type="range" id="noise" min="0" max="100" value="0" />
+          <div class="meter"><div id="micLevel"></div></div>
+          <div class="adv-row"><span data-t="latAvg">Average reply time</span><b><span id="latAvg">—</span></b></div>
+          <div class="adv-row"><span data-t="interrupts">Times you interrupted</span><b id="intCount">0</b></div>
+          <div class="adv-row"><span data-t="model">AI model</span><b id="modelChip">—</b></div>
+          <svg id="spark" viewBox="0 0 120 40" preserveAspectRatio="none"></svg>
+        </div>
+      </details>
     </section>
 
-    <!-- Job card -->
-    <section class="panel jobcard" id="jobPanel">
-      <div class="panel-h"><h2>Live job card</h2><span class="tag" id="jobStatus">—</span></div>
+    <!-- 2. Job -->
+    <section class="card job" id="jobPanel">
+      <div class="step-label"><span>2</span><b data-t="jobTitle">Current job</b></div>
       <div id="jobBody" class="job-empty">
-        <p>Say something like</p>
-        <blockquote>“Bhai TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai, general service bhi karna hai.”</blockquote>
+        <div class="bike-art">🛵</div>
+        <p data-t="jobEmpty">No vehicle yet. Say the vehicle number and the problem to start a job.</p>
       </div>
     </section>
 
-    <!-- Actions + outbox -->
-    <section class="panel side">
-      <div class="panel-h"><h2>Actions executed</h2><span class="tag" id="toolCount">0</span></div>
-      <ol class="actions" id="actions"></ol>
+    <!-- 3. Activity -->
+    <section class="card side">
+      <div class="step-label"><span>3</span><b data-t="didTitle">What MechMitra did</b></div>
+      <ol class="feed" id="actions"><li class="empty" data-t="didEmpty">Every task MechMitra does will be listed here.</li></ol>
 
-      <div class="panel-h"><h2>WhatsApp outbox</h2></div>
-      <div class="outbox" id="outbox"><div class="empty">No messages yet.</div></div>
+      <div class="sub-h" data-t="msgTitle">Messages sent</div>
+      <div class="outbox" id="outbox"><div class="empty" data-t="msgEmpty">WhatsApp messages to customers and suppliers appear here.</div></div>
 
-      <div class="panel-h"><h2>Stock alerts</h2></div>
+      <div class="sub-h" data-t="stockTitle">Parts running low</div>
       <ul class="stock" id="stock"></ul>
 
       <div id="shareCard"></div>
