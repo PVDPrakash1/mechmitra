@@ -7,6 +7,7 @@ import { WebSocketServer } from 'ws';
 import { LiveBridge } from './live-bridge.js';
 import { load, reset, snapshot } from './store.js';
 import { executeTool } from './tools.js';
+import { geminiSettings, describe } from './gemini-config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -16,7 +17,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, model: process.env.GEMINI_MODEL || 'gemini-3.8-live', vertex: process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true' }));
+app.get('/api/health', (_req, res) => { const s = geminiSettings(); res.json({ ok: true, models: s.models, mode: describe(s), warnings: s.warnings }); });
 app.get('/api/state', (_req, res) => res.json(snapshot()));
 app.post('/api/reset', (_req, res) => { reset(); res.json(snapshot()); });
 app.get('/api/db', (_req, res) => res.json(load()));
@@ -64,5 +65,8 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, () => {
+  const s = geminiSettings();
   console.log(`MechMitra running on http://localhost:${PORT}`);
+  console.log(`Gemini: ${describe(s)} · models ${s.models.join(' → ')}`);
+  s.warnings.forEach((w) => console.warn('WARN', w));
 });

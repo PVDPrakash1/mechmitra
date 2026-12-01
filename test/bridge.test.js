@@ -57,3 +57,16 @@ test('bridge relays audio, interruptions and executes tool calls', async () => {
   assert.ok(usage.cost_inr >= 0);
   b.stop();
 });
+
+test('greets once even when setupComplete arrives before connect() resolves', async () => {
+  const ws = fakeWs();
+  const b = new LiveBridge(ws);
+  const sent = [];
+  await b.onMessage({ setupComplete: {} });          // session not assigned yet
+  assert.equal(sent.length, 0);
+  b.session = { sendClientContent: (p) => sent.push(p), close: () => {} };
+  b.maybeGreet();                                     // what start() does after connect resolves
+  b.maybeGreet();
+  assert.equal(sent.length, 1);
+  b.stop();
+});

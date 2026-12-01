@@ -34,6 +34,7 @@ function connect() {
 
 const handlers = {
   status(m) {
+    if (m.state === 'warning') return toast(m.message);
     if (m.model) $('modelChip').textContent = m.model;
     const map = { connecting: ['busy', 'Connecting to Gemini…'], open: ['busy', 'Handshaking…'], ready: ['on', 'Live'], resuming: ['busy', 'Resuming session…'], rotating: ['busy', 'Rotating session…'], closed: ['idle', 'Connected'] };
     const [cls, text] = map[m.state] || ['idle', m.state];

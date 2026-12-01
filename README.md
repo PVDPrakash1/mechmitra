@@ -147,6 +147,10 @@ Click the mic and start talking. `npm run reset` restores the demo data. `npm te
 
 **Model:** defaults to `gemini-3.8-live`. If your key or region does not have it yet, set `GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025` (AI Studio). Vertex's `gemini-live-2.5-flash-native-audio` is scheduled for discontinuation on 13 Dec 2026, so prefer the 3.x Live models there.
 
+**Troubleshooting the Gemini connection:** run `npm run check`. It prints which mode is in use (AI Studio key or Vertex AI), lists the Live models your key can use, and tries each one. The app also falls back automatically: `gemini-3.8-live` → `gemini-3.1-flash-live-preview` → `gemini-2.5-flash-native-audio-preview-12-2025`.
+- *404 before setup completed*: @google/genai 3.x defaults to the `v1` API, which has no Live endpoint. MechMitra now forces `v1beta` (override with `GEMINI_API_VERSION=v1alpha`). Otherwise it is usually the wrong mode. Use either an AI Studio key with no `GOOGLE_GENAI_USE_VERTEXAI` set anywhere, or Vertex AI with a real project and a regional location such as `us-central1`. The Live API does not work with `global`. A corporate proxy or VPN that blocks WebSockets can also cause it; try another network.
+- *401/403*: the key is invalid or restricted. Create a new one at https://aistudio.google.com/apikey and paste it into `.env` without quotes.
+
 **Try the backend without voice:**
 ```bash
 curl -XPOST localhost:8080/api/tool/search_parts -H 'content-type: application/json' \

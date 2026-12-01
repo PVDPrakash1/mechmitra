@@ -1,25 +1,17 @@
 // One LiveBridge per browser tab: browser <-> (this server) <-> Gemini Live API.
 // The server holds the API key, executes tools against the garage backend and
 // streams UI events (transcripts, tool calls, state) back to the dashboard.
-import { GoogleGenAI, Modality, StartSensitivity, EndSensitivity } from '@google/genai';
+import { Modality, StartSensitivity, EndSensitivity } from '@google/genai';
+import { geminiSettings, makeClient, describe, explain } from './gemini-config.js';
 import { functionDeclarations, executeTool, approveEstimate } from './tools.js';
 import { systemInstruction } from './prompt.js';
 import { load, snapshot } from './store.js';
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-live';
 const VOICE = process.env.GEMINI_VOICE || 'Kore';
 const PRICE_IN = Number(process.env.PRICE_AUDIO_IN_PER_MIN_USD || 0.005);
 const PRICE_OUT = Number(process.env.PRICE_AUDIO_OUT_PER_MIN_USD || 0.018);
 const USD_INR = Number(process.env.USD_INR || 88);
 const SIMULATE_APPROVAL = (process.env.SIMULATE_CUSTOMER_APPROVAL ?? 'true') === 'true';
-
-function makeClient() {
-  if (process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true') {
-    return new GoogleGenAI({ vertexai: true, project: process.env.GOOGLE_CLOUD_PROJECT, location: process.env.GOOGLE_CLOUD_LOCATION || 'us-central1' });
-  }
-  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set (or set GOOGLE_GENAI_USE_VERTEXAI=true with GOOGLE_CLOUD_PROJECT).');
-  return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-}
 
 export class LiveBridge {
   constructor(ws) {
@@ -65,18 +57,39 @@ export class LiveBridge {
   }
 
   async start() {
-    const ai = makeClient();
-    this.send({ type: 'status', state: 'connecting', model: MODEL });
-    this.session = await ai.live.connect({
-      model: MODEL,
-      config: this.config(),
-      callbacks: {
-        onopen: () => this.send({ type: 'status', state: 'open', model: MODEL }),
-        onmessage: (m) => this.onMessage(m).catch((e) => this.send({ type: 'error', message: e.message })),
-        onerror: (e) => this.send({ type: 'error', message: e?.message || 'Gemini Live error' }),
-        onclose: (e) => this.onClose(e),
-      },
-    });
+    const settings = geminiSettings();
+    for (const w of settings.warnings) this.send({ type: 'status', state: 'warning', message: w });
+    const ai = makeClient(settings);
+    // Once a model worked, stick to it (also used for session resumption).
+    const candidates = this.model ? [this.model] : settings.models;
+    this.setupDone = false;
+    let lastErr = null;
+    for (const model of candidates) {
+      this.send({ type: 'status', state: 'connecting', model });
+      this.model = model;
+      try {
+        this.session = await ai.live.connect({
+          model,
+          config: this.config(),
+          callbacks: {
+            onopen: () => this.send({ type: 'status', state: 'open', model }),
+            onmessage: (m) => this.onMessage(m).catch((e) => this.send({ type: 'error', message: e.message })),
+            onerror: (e) => this.send({ type: 'error', message: explain(e, settings) }),
+            onclose: (e) => this.onClose(e),
+          },
+        });
+        this.model = model;
+        this.maybeGreet(); // setupComplete may have arrived before connect() resolved
+        console.log(`[live] connected: ${model} via ${describe(settings)}`);
+        return;
+      } catch (err) {
+        lastErr = err; this.model = null; this.setupDone = false;
+        console.warn(`[live] ${model} failed via ${describe(settings)}: ${err.message}`);
+        // Only a "not found / not available" error is worth trying the next model for.
+        if (!/404|not found|not supported|1008/i.test(err.message)) break;
+      }
+    }
+    throw new Error(`${explain(lastErr, settings)} (tried: ${candidates.join(', ')}; ${describe(settings)})`);
   }
 
   onClose(e) {
@@ -105,6 +118,12 @@ export class LiveBridge {
     this.session?.sendRealtimeInput({ text: t });
   }
 
+  maybeGreet() {
+    if (this.greeted || !this.setupDone || !this.session) return;
+    this.greeted = true;
+    this.greet();
+  }
+
   greet() {
     this.session?.sendClientContent({ turns: [{ role: 'user', parts: [{ text: '[EVENT] Mechanic just switched on MechMitra. Greet them in one short line.' }] }], turnComplete: true });
   }
@@ -123,8 +142,9 @@ export class LiveBridge {
   // ---- Gemini -> browser ----
   async onMessage(m) {
     if (m.setupComplete) {
-      this.send({ type: 'status', state: 'ready', model: MODEL });
-      if (!this.greeted) { this.greeted = true; this.greet(); }
+      this.setupDone = true;
+      this.send({ type: 'status', state: 'ready', model: this.model });
+      this.maybeGreet();
     }
     if (m.sessionResumptionUpdate?.resumable && m.sessionResumptionUpdate.newHandle) {
       this.resumeHandle = m.sessionResumptionUpdate.newHandle;
