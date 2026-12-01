@@ -4,7 +4,7 @@
 import { Modality, StartSensitivity, EndSensitivity } from '@google/genai';
 import { geminiSettings, makeClient, describe, explain } from './gemini-config.js';
 import { functionDeclarations, executeTool, approveEstimate } from './tools.js';
-import { systemInstruction } from './prompt.js';
+import { systemInstruction, LANG_NAMES } from './prompt.js';
 import { load, snapshot } from './store.js';
 
 const VOICE = process.env.GEMINI_VOICE || 'Kore';
@@ -14,8 +14,9 @@ const USD_INR = Number(process.env.USD_INR || 88);
 const SIMULATE_APPROVAL = (process.env.SIMULATE_CUSTOMER_APPROVAL ?? 'true') === 'true';
 
 export class LiveBridge {
-  constructor(ws) {
+  constructor(ws, lang = 'hi') {
     this.ws = ws;
+    this.lang = LANG_NAMES[lang] ? lang : 'hi';
     this.session = null;
     this.closedByUs = false;
     this.resumeHandle = null;
@@ -37,7 +38,7 @@ export class LiveBridge {
     const garage = load().garage;
     return {
       responseModalities: [Modality.AUDIO],
-      systemInstruction: systemInstruction(garage),
+      systemInstruction: systemInstruction(garage, this.lang),
       tools: [{ functionDeclarations }],
       inputAudioTranscription: {},
       outputAudioTranscription: {},
@@ -124,8 +125,18 @@ export class LiveBridge {
     this.greet();
   }
 
+  // Called when the mechanic changes the language switch during a live session.
+  setLang(lang) {
+    if (!LANG_NAMES[lang] || lang === this.lang) return;
+    this.lang = lang;
+    const name = LANG_NAMES[lang];
+    // Jump the queue: this should take effect on the very next reply.
+    this.pendingEvents.unshift(`[EVENT] The mechanic changed the app language to ${name}. From now on speak ONLY in ${name}. Confirm in one short sentence in ${name}.`);
+    this.flushEvents();
+  }
+
   greet() {
-    this.session?.sendClientContent({ turns: [{ role: 'user', parts: [{ text: '[EVENT] Mechanic just switched on MechMitra. Greet them in one short line.' }] }], turnComplete: true });
+    this.session?.sendClientContent({ turns: [{ role: 'user', parts: [{ text: `[EVENT] Mechanic just switched on MechMitra. Greet them in one short line in ${LANG_NAMES[this.lang]}.` }] }], turnComplete: true });
   }
 
   // Backend events are injected only when nobody is talking, so the agent never talks over the mechanic.

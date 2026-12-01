@@ -42,11 +42,13 @@ wss.on('connection', (ws) => {
     try {
       if (msg.type === 'start') {
         bridge?.stop();
-        bridge = new LiveBridge(ws);
+        bridge = new LiveBridge(ws, msg.lang);
         await bridge.start();
       } else if (msg.type === 'stop') {
         bridge?.stop(); bridge = null;
         ws.send(JSON.stringify({ type: 'status', state: 'closed' }));
+      } else if (msg.type === 'lang') {
+        bridge?.setLang(msg.lang);
       } else if (msg.type === 'text') {
         bridge?.text(msg.text);
       } else if (msg.type === 'audio_end') {

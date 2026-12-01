@@ -9,7 +9,7 @@ const I18N = {
   en: {
     tagline: 'Your voice helper for the garage', offline: 'Not connected', connected: 'Ready', connecting: 'Connecting…', live: 'Listening',
     sRevenue: 'Billed today', sSaved: 'Time saved today', sActions: 'Tasks done by voice', sUdhaar: 'Pending credit (udhaar)', sCost: 'AI cost this session',
-    talkTitle: 'Talk to MechMitra', tapStart: 'Tap the button and speak', tapHint: 'Speak naturally in Hindi, Telugu, Tamil, English, or a mix.',
+    talkTitle: 'Talk to MechMitra', tapStart: 'Tap the button and speak', tapHint: 'Speak in any language or mix. MechMitra replies in the language selected at the top.',
     listening: 'Listening… speak now', listeningSub: 'Say the vehicle number, the problem, or what to do.',
     speaking: 'MechMitra is replying', speakingSub: 'You can interrupt any time — just start talking.',
     interrupted: 'Okay, stopped. Go ahead…', interruptedSub: 'MechMitra stopped talking to listen to you.',
@@ -29,7 +29,7 @@ const I18N = {
   hi: {
     tagline: 'गैराज के लिए आपका आवाज़ सहायक', offline: 'कनेक्ट नहीं', connected: 'तैयार', connecting: 'कनेक्ट हो रहा है…', live: 'सुन रहा है',
     sRevenue: 'आज का बिल', sSaved: 'आज बचा समय', sActions: 'आवाज़ से हुए काम', sUdhaar: 'बाकी उधार', sCost: 'इस सेशन का AI खर्च',
-    talkTitle: 'MechMitra से बात करें', tapStart: 'बटन दबाएँ और बोलें', tapHint: 'हिंदी, तेलुगु, तमिल, अंग्रेज़ी या मिलाकर — जैसे चाहें बोलें।',
+    talkTitle: 'MechMitra से बात करें', tapStart: 'बटन दबाएँ और बोलें', tapHint: 'किसी भी भाषा में बोलें। MechMitra ऊपर चुनी गई भाषा में जवाब देगा।',
     listening: 'सुन रहा हूँ… बोलिए', listeningSub: 'गाड़ी नंबर, खराबी या काम बताइए।',
     speaking: 'MechMitra जवाब दे रहा है', speakingSub: 'बीच में कभी भी बोल सकते हैं।',
     interrupted: 'ठीक है, रुक गया। बोलिए…', interruptedSub: 'आपकी बात सुनने के लिए MechMitra रुक गया।',
@@ -49,7 +49,7 @@ const I18N = {
   te: {
     tagline: 'గ్యారేజీకి మీ వాయిస్ సహాయకుడు', offline: 'కనెక్ట్ కాలేదు', connected: 'సిద్ధం', connecting: 'కనెక్ట్ అవుతోంది…', live: 'వింటోంది',
     sRevenue: 'ఈరోజు బిల్లు', sSaved: 'ఈరోజు ఆదా అయిన సమయం', sActions: 'వాయిస్‌తో చేసిన పనులు', sUdhaar: 'మిగిలిన అప్పు (ఉధార్)', sCost: 'ఈ సెషన్ AI ఖర్చు',
-    talkTitle: 'MechMitra తో మాట్లాడండి', tapStart: 'బటన్ నొక్కి మాట్లాడండి', tapHint: 'తెలుగు, హిందీ, తమిళం, ఇంగ్లీష్ లేదా కలిపి — ఎలాగైనా మాట్లాడండి.',
+    talkTitle: 'MechMitra తో మాట్లాడండి', tapStart: 'బటన్ నొక్కి మాట్లాడండి', tapHint: 'ఏ భాషలోనైనా మాట్లాడండి. పైన ఎంచుకున్న భాషలో MechMitra సమాధానం ఇస్తుంది.',
     listening: 'వింటున్నాను… చెప్పండి', listeningSub: 'బండి నంబర్, సమస్య లేదా చేయాల్సిన పని చెప్పండి.',
     speaking: 'MechMitra సమాధానం ఇస్తోంది', speakingSub: 'ఎప్పుడైనా మధ్యలో మాట్లాడవచ్చు.',
     interrupted: 'సరే, ఆపాను. చెప్పండి…', interruptedSub: 'మీ మాట వినడానికి MechMitra ఆగింది.',
@@ -201,7 +201,7 @@ async function startSession() {
     live = true;
     $('micBtn').classList.add('live');
     $('transcript').querySelector('.empty')?.remove();
-    ws.send(JSON.stringify({ type: 'start' }));
+    ws.send(JSON.stringify({ type: 'start', lang }));
   } catch (err) {
     toast('Microphone problem: ' + err.message);
     stopSession(true);
@@ -389,6 +389,8 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
   lang = b.dataset.lang;
   try { localStorage.setItem('mm-lang', lang); } catch { /* ignore */ }
   applyLang();
+  // Also tell the voice agent to switch the language it speaks.
+  if (live && ws?.readyState === 1) ws.send(JSON.stringify({ type: 'lang', lang }));
 }));
 
 applyLang();

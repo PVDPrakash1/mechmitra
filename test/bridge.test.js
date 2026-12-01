@@ -70,3 +70,14 @@ test('greets once even when setupComplete arrives before connect() resolves', as
   assert.equal(sent.length, 1);
   b.stop();
 });
+
+test('language switch: start language goes into the prompt, live switch tells the agent', async () => {
+  const b = new LiveBridge(fakeWs(), 'te');
+  assert.match(b.config().systemInstruction, /ALWAYS speak to them in Telugu/);
+  const sent = [];
+  b.session = { sendClientContent: (p) => sent.push(p.turns[0].parts[0].text), close: () => {} };
+  b.setLang('en');
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /speak ONLY in English/);
+  b.stop();
+});
