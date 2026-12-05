@@ -81,3 +81,64 @@ test('language switch: start language goes into the prompt, live switch tells th
   assert.match(sent[0], /speak ONLY in English/);
   b.stop();
 });
+
+test('camera frames are forwarded as JPEG video, usageMetadata drives the cost meter', async () => {
+  const ws = fakeWs();
+  const b = new LiveBridge(ws, 'auto');
+  assert.match(b.config().systemInstruction, /MIRROR the mechanic/);
+  const sent = [];
+  b.session = { sendRealtimeInput: (p) => sent.push(p), close: () => {} };
+  b.video('AAAA');
+  assert.deepEqual(sent[0], { video: { data: 'AAAA', mimeType: 'image/jpeg' } });
+  await b.onMessage({ usageMetadata: { promptTokenCount: 1000, responseTokenCount: 100, totalTokenCount: 1100,
+    promptTokensDetails: [{ modality: 'TEXT', tokenCount: 1000 }], responseTokensDetails: [{ modality: 'AUDIO', tokenCount: 100 }] } });
+  const u = ws.sent.find((m) => m.type === 'usage').usage;
+  assert.equal(u.measured, true);
+  assert.equal(u.video_frames, 1);
+  assert.equal(u.cost_usd, 0.0017); // 1000*0.5 + 100*12 per 1M
+  b.stop();
+});
+
+test('backend events reach every live bridge, but wait while the mechanic is talking', async () => {
+  const { broadcastEvent } = await import('../server/live-bridge.js');
+  const a = new LiveBridge(fakeWs());
+  const sent = [];
+  a.session = { sendClientContent: (p) => sent.push(p.turns[0].parts[0].text), close: () => {} };
+  a.lastUserAudioAt = Date.now();
+  assert.equal(broadcastEvent('[EVENT] test'), 1);
+  a.flushEvents();
+  assert.equal(sent.length, 0, 'held while user speaks');
+  a.lastUserAudioAt = 0;
+  a.flushEvents();
+  assert.deepEqual(sent, ['[EVENT] test']);
+  a.stop();
+  assert.equal(broadcastEvent('[EVENT] nobody'), 0);
+});
+
+test('claim guard: the eval-observed false "added" claims are caught, promises and backed claims are not', async () => {
+  const { unbackedClaims } = await import('../server/claim-guard.js');
+  // Both misses seen in the spoken eval at 10 dB / 0 dB:
+  assert.deepEqual(unbackedClaims('Engine Oil 10W30 1L stock mein 18 hai, daam 380 rupaye. J1041 mein daal diya.', ['search_parts']), ['add']);
+  assert.deepEqual(unbackedClaims('Brake shoe stock mein hai, 260 rupaye. Job J1041 mein daal diya hai.', ['search_parts']), ['add']);
+  assert.deepEqual(unbackedClaims('Suresh garu ki WhatsApp lo pampicha.', ['get_job_estimate']), ['send']);
+  assert.deepEqual(unbackedClaims('சுரேஷ் அவர்களுக்கு அனுப்பிட்டேன்.', []), ['send']);
+  assert.deepEqual(unbackedClaims('Brake shoe daal diya, 260 rupaye.', ['search_parts', 'add_part_to_job']), []);
+  assert.deepEqual(unbackedClaims('Telugu lo WhatsApp pamputunnanu.', []), [], 'a promise is not a claim');
+  assert.deepEqual(unbackedClaims('Stock mein 5 hai, daal doon?', ['search_parts']), [], 'a question is not a claim');
+});
+
+test('claim guard in the bridge: unbacked claim → correction event once, with cooldown', async () => {
+  const ws = fakeWs();
+  const b = new LiveBridge(ws);
+  const sent = [];
+  b.session = { sendClientContent: (p) => sent.push(p.turns[0].parts[0].text), sendToolResponse: () => {}, close: () => {} };
+  await b.onMessage({ serverContent: { inputTranscription: { text: 'Splendor mein brake shoe daal do' } } });
+  b.lastUserAudioAt = 0;
+  await b.onMessage({ serverContent: { outputTranscription: { text: 'Job J1041 mein daal diya hai.' } } });
+  await b.onMessage({ serverContent: { turnComplete: true } });
+  assert.deepEqual(b.checkClaims(), ['add']);
+  assert.match(sent[0], /SELF-CHECK/);
+  assert.ok(ws.sent.some((m) => m.type === 'claim_guard'));
+  assert.equal(b.checkClaims(), null, 'checked once per turn');
+  b.stop();
+});
