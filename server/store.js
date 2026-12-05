@@ -22,7 +22,17 @@ export const MANUAL_MINUTES = {
   get_day_summary: 10,
   lookup_vehicle: 2,
   record_customer_feedback: 2,
+  check_credit_risk: 3,
+  record_payment: 2,
+  send_payment_reminder: 3,
+  get_service_due_list: 6,
+  send_service_reminders: 3, // per customer messaged (scaled in logEvent)
+  book_appointment: 3,
+  receive_stock: 3,
 };
+
+// Value of an hour of the owner's / mechanic's time, used to turn minutes saved into rupees.
+export const HOURLY_VALUE_INR = Number(process.env.HOURLY_VALUE_INR || 150);
 
 function seed() {
   const today = new Date();
@@ -32,19 +42,25 @@ function seed() {
       name: 'Sri Sai Two Wheeler Works',
       city: 'Hyderabad',
       owner: 'Ramesh',
+      upi_id: 'srisaiworks@okaxis',
       labour_rates: { general_service: 350, oil_change_labour: 100, brake_job: 150, clutch_job: 300, chain_job: 150, electrical_check: 200, puncture: 80 },
     },
     customers: [
-      { id: 'C001', name: 'Suresh Kumar', phone: '+919849000111', language: 'Telugu', udhaar: 0 },
-      { id: 'C002', name: 'Priya Venkatesan', phone: '+919840000222', language: 'Tamil', udhaar: 0 },
-      { id: 'C003', name: 'Imran Khan', phone: '+919866000333', language: 'Hindi', udhaar: 450 },
-      { id: 'C004', name: 'Anjali Reddy', phone: '+919912000444', language: 'English', udhaar: 0 },
+      // visits / lifetime_spend / late_payments / udhaar_since feed the credit-risk check.
+      { id: 'C001', name: 'Suresh Kumar', phone: '+919849000111', language: 'Telugu', udhaar: 0, visits: 9, lifetime_spend: 11400, late_payments: 0, udhaar_since: null },
+      { id: 'C002', name: 'Priya Venkatesan', phone: '+919840000222', language: 'Tamil', udhaar: 0, visits: 4, lifetime_spend: 5200, late_payments: 0, udhaar_since: null },
+      { id: 'C003', name: 'Imran Khan', phone: '+919866000333', language: 'Hindi', udhaar: 2450, visits: 6, lifetime_spend: 8900, late_payments: 3, udhaar_since: daysAgo(74) },
+      { id: 'C004', name: 'Anjali Reddy', phone: '+919912000444', language: 'English', udhaar: 0, visits: 2, lifetime_spend: 1900, late_payments: 0, udhaar_since: null },
+      { id: 'C005', name: 'Manjunath Gowda', phone: '+919880000555', language: 'Kannada', udhaar: 600, visits: 11, lifetime_spend: 15800, late_payments: 1, udhaar_since: daysAgo(12) },
+      { id: 'C006', name: 'Sneha Patil', phone: '+919822000666', language: 'Marathi', udhaar: 0, visits: 3, lifetime_spend: 3600, late_payments: 0, udhaar_since: null },
     ],
     vehicles: [
       { reg: 'TS09EK4521', customer_id: 'C001', model: 'Hero Splendor Plus', year: 2019, last_odometer_km: 31200, last_service: daysAgo(118) },
       { reg: 'TN22CX7788', customer_id: 'C002', model: 'Honda Activa 6G', year: 2021, last_odometer_km: 14850, last_service: daysAgo(95) },
       { reg: 'TS07GH1234', customer_id: 'C003', model: 'Bajaj Pulsar 150', year: 2018, last_odometer_km: 42010, last_service: daysAgo(160) },
       { reg: 'TS08JK9090', customer_id: 'C004', model: 'TVS Jupiter', year: 2022, last_odometer_km: 9100, last_service: daysAgo(70) },
+      { reg: 'KA05MN3344', customer_id: 'C005', model: 'Honda Activa 6G', year: 2020, last_odometer_km: 22300, last_service: daysAgo(104) },
+      { reg: 'MH12PQ5678', customer_id: 'C006', model: 'Hero Splendor Plus', year: 2023, last_odometer_km: 7400, last_service: daysAgo(131) },
     ],
     parts: [
       // id, name, aliases (incl. common shop-floor / Hinglish / Telugu-English terms), fits, price, stock, reorder level, supplier
@@ -75,8 +91,11 @@ function seed() {
     purchase_orders: [],
     reminders: [],
     feedback: [],
+    payments: [],       // udhaar collections (ledger credits)
+    appointments: [],
     events: [],         // audit log of every voice-triggered action
-    counters: { job: 1040, invoice: 5210, po: 310 },
+    counters: { job: 1040, invoice: 5210, po: 310, appt: 70, pay: 900 },
+    bay_capacity_per_hour: 2,
   };
 }
 
@@ -86,6 +105,7 @@ export function load() {
   if (db) return db;
   try {
     db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    if (!db.appointments || !db.payments) throw new Error('old schema'); // re-seed demo data from older versions
   } catch {
     db = seed();
     save();
@@ -109,12 +129,17 @@ export function nextId(kind, prefix) {
   return `${prefix}${db.counters[kind]}`;
 }
 
+/** Current date-time in India as 'YYYY-MM-DDTHH:MM' (appointments are stored in garage-local time). */
+export function istNow(date = new Date()) {
+  return date.toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).replace(' ', 'T').slice(0, 16);
+}
+
 export function normalizeReg(reg) {
   return String(reg || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-export function logEvent(tool, summary, ms) {
-  const e = { at: new Date().toISOString(), tool, summary, ms, manual_minutes: MANUAL_MINUTES[tool] ?? 1 };
+export function logEvent(tool, summary, ms, units = 1) {
+  const e = { at: new Date().toISOString(), tool, summary, ms, manual_minutes: (MANUAL_MINUTES[tool] ?? 1) * units };
   db.events.push(e);
   if (db.events.length > 500) db.events.shift();
   return e;
@@ -125,21 +150,33 @@ export function snapshot() {
   const todayStr = new Date().toISOString().slice(0, 10);
   const todayInv = d.invoices.filter((i) => i.at.slice(0, 10) === todayStr);
   const todayEvents = d.events.filter((e) => e.at.slice(0, 10) === todayStr);
+  const minutesSaved = Math.round(todayEvents.reduce((s, e) => s + (e.manual_minutes || 0), 0) * 10) / 10;
+  const todayPay = d.payments.filter((p) => p.at.slice(0, 10) === todayStr);
   return {
     garage: d.garage,
-    jobs: d.jobs.slice(-8).reverse(),
+    jobs: [...d.jobs.filter((j) => j.status !== 'closed'), ...d.jobs.filter((j) => j.status === 'closed').slice(-4)].reverse(),
     open_jobs: d.jobs.filter((j) => j.status !== 'closed').length,
-    outbox: d.outbox.slice(-6).reverse(),
+    outbox: d.outbox.slice(-12).reverse(),
     purchase_orders: d.purchase_orders.slice(-5).reverse(),
     low_stock: d.parts.filter((p) => p.stock <= p.reorder_level).map((p) => ({ id: p.id, name: p.name, stock: p.stock, reorder_level: p.reorder_level })),
+    appointments: d.appointments.filter((a) => a.slot >= istNow().slice(0, 10)).sort((a, b) => a.slot.localeCompare(b.slot)).slice(0, 8),
+    udhaar_book: d.customers.filter((c) => c.udhaar > 0).map((c) => ({ name: c.name, amount: c.udhaar, since: c.udhaar_since })).sort((a, b) => b.amount - a.amount),
+    feedback: d.feedback.slice(-3).reverse(),
     metrics: {
       voice_actions_today: todayEvents.length,
-      minutes_saved_today: Math.round(todayEvents.reduce((s, e) => s + (e.manual_minutes || 0), 0) * 10) / 10,
+      minutes_saved_today: minutesSaved,
+      value_saved_today: Math.round((minutesSaved / 60) * HOURLY_VALUE_INR),
+      corrections_today: todayEvents.filter((e) => e.tool === 'remove_part_from_job').length,
+      udhaar_collected_today: todayPay.reduce((s, p) => s + p.amount, 0),
+      reminders_sent_today: d.outbox.filter((m) => m.at.slice(0, 10) === todayStr && /reminder/.test(m.kind)).length,
+      bookings_upcoming: d.appointments.filter((a) => a.slot >= istNow() && a.status === 'booked').length,
       revenue_today: todayInv.reduce((s, i) => s + i.total, 0),
       parts_billed_today: todayInv.reduce((s, i) => s + i.parts_total, 0),
       invoices_today: todayInv.length,
       udhaar_outstanding: d.customers.reduce((s, c) => s + (c.udhaar || 0), 0),
       customer_msgs_today: d.outbox.filter((m) => m.at.slice(0, 10) === todayStr).length,
+      customer_languages_today: [...new Set(d.outbox.filter((m) => m.at.slice(0, 10) === todayStr && m.kind !== 'purchase_order').map((m) => m.language).filter(Boolean))],
+      jobs_today: d.jobs.filter((j) => j.opened_at.slice(0, 10) === todayStr).length,
     },
   };
 }

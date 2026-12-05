@@ -2,10 +2,11 @@
 // garage backend (store.js). Gemini decides WHEN to call them from natural,
 // code-switched speech; these handlers do the deterministic work.
 import { Type } from '@google/genai';
-import { load, save, nextId, normalizeReg, logEvent } from './store.js';
+import { load, save, nextId, normalizeReg, logEvent, istNow } from './store.js';
 
 const S = (description) => ({ type: Type.STRING, description });
 const N = (description) => ({ type: Type.NUMBER, description });
+const CUSTOMER = S('Vehicle registration number OR customer name (e.g. "TS07GH1234" or "Imran")');
 
 export const functionDeclarations = [
   {
@@ -136,6 +137,69 @@ export const functionDeclarations = [
       required: ['reg_number', 'rating', 'feedback_original', 'shareable_post'],
     },
   },
+  {
+    name: 'check_credit_risk',
+    description: 'Before giving a customer work on udhaar (credit), check their credit risk from the garage ledger: pending udhaar, how long it is pending, late payments, visits and lifetime spend. Returns a risk level, a recommended credit limit and reasons.',
+    parameters: { type: Type.OBJECT, properties: { customer: CUSTOMER, requested_amount: N('Amount the customer wants on credit now, if known') }, required: ['customer'] },
+  },
+  {
+    name: 'record_payment',
+    description: 'Record money received from a customer against their pending udhaar (credit) balance.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: { customer: CUSTOMER, amount: N('Amount received in rupees'), mode: { type: Type.STRING, enum: ['cash', 'upi'], description: 'How they paid' } },
+      required: ['customer', 'amount', 'mode'],
+    },
+  },
+  {
+    name: 'send_payment_reminder',
+    description: 'Send a polite WhatsApp reminder about pending udhaar, written by you in the customer\'s preferred language and native script. A UPI payment link for the pending amount is attached automatically.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: { customer: CUSTOMER, language: S('Language the message is written in'), message: S('Short, respectful reminder in the customer\'s language and native script, mentioning the amount') },
+      required: ['customer', 'language', 'message'],
+    },
+  },
+  {
+    name: 'get_service_due_list',
+    description: 'List customers whose vehicle is overdue for periodic service (more than 90 days) and who have not been reminded recently, with their preferred language. Use before send_service_reminders.',
+    parameters: { type: Type.OBJECT, properties: {} },
+  },
+  {
+    name: 'send_service_reminders',
+    description: 'Send personalised service-due WhatsApp reminders to several customers at once. Write EACH message yourself in that customer\'s preferred language and native script, mentioning their vehicle and inviting them to book.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        messages: {
+          type: Type.ARRAY,
+          description: 'One entry per customer from get_service_due_list',
+          items: { type: Type.OBJECT, properties: { reg_number: S('Vehicle registration'), language: S('Language of this message'), message: S('The reminder text in that language and script') }, required: ['reg_number', 'language', 'message'] },
+        },
+      },
+      required: ['messages'],
+    },
+  },
+  {
+    name: 'book_appointment',
+    description: 'Book a service slot for a customer (walk-in call, WhatsApp, or a reminder reply). Checks bay capacity; if the slot is full, returns the nearest free slots to offer instead. Optionally sends a WhatsApp confirmation in the customer\'s language.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        customer: CUSTOMER,
+        slot: S('Slot start in garage local time as YYYY-MM-DDTHH:MM (24h), resolved from what was said, e.g. "kal subah 10 baje" → tomorrow 10:00'),
+        service: S('Work requested in short English, e.g. "general service", "brake check"'),
+        phone: S('Mobile number if this is a new customer'),
+        confirmation_message: S('Optional short WhatsApp confirmation in the customer\'s language and script'),
+      },
+      required: ['customer', 'slot', 'service'],
+    },
+  },
+  {
+    name: 'receive_stock',
+    description: 'Record parts received from a supplier (goods inward). Increases stock and closes the matching purchase order.',
+    parameters: { type: Type.OBJECT, properties: { part_id: S('Part id, e.g. P010'), po_id: S('Purchase order id if mentioned, e.g. PO311'), quantity: N('Quantity received; defaults to the PO quantity') } },
+  },
 ];
 
 // ---------------- handlers ----------------
@@ -151,6 +215,25 @@ function findVehicle(db, reg) {
     if (cands.length === 1) v = cands[0];
   }
   return v;
+}
+
+/** Find a customer by registration number or (part of) their name. */
+function findCustomer(db, q) {
+  const v = findVehicle(db, q);
+  if (v) return { c: db.customers.find((x) => x.id === v.customer_id), v };
+  const name = String(q || '').toLowerCase().replace(/\b(garu|ji|bhai|anna|sir|madam)\b/g, '').trim();
+  if (!name) return {};
+  const hits = db.customers.filter((c) => c.name.toLowerCase().includes(name) || c.name.toLowerCase().split(' ').some((w) => w.length > 2 && name.split(/\s+/).includes(w)));
+  if (hits.length !== 1) return { ambiguous: hits.map((c) => c.name) };
+  const c = hits[0];
+  return { c, v: db.vehicles.find((x) => x.customer_id === c.id) };
+}
+
+const daysSince = (iso) => (iso ? Math.round((Date.now() - new Date(iso).getTime()) / 86400000) : 0);
+const upiLink = (garage, amount, note) => `upi://pay?pa=${garage.upi_id}&pn=${encodeURIComponent(garage.name)}&am=${amount}&tn=${encodeURIComponent(note)}`;
+
+function notFound(db, q, found) {
+  return { ok: false, error: found.ambiguous?.length ? `Several customers match "${q}": ${found.ambiguous.join(', ')}. Ask which one.` : `No customer or vehicle matches "${q}".` };
 }
 
 function findJob(db, id) {
@@ -288,7 +371,7 @@ const handlers = {
     const c = db.customers.find((x) => x.id === job.customer_id);
     const t = totals(job);
     let attachment = null;
-    if (kind === 'ready') attachment = { type: 'upi_link', url: `upi://pay?pa=srisaiworks@okaxis&pn=Sri%20Sai%20Two%20Wheeler%20Works&am=${t.total}&tn=${job.id}` };
+    if (kind === 'ready') attachment = { type: 'upi_link', amount: t.total, url: upiLink(db.garage, t.total, job.id) };
     const msg = { id: `M${db.outbox.length + 1}`, at: new Date().toISOString(), to: c.phone, to_name: c.name, channel: 'whatsapp', kind, language, text: message, job_id: job.id, attachment, status: 'sent' };
     db.outbox.push(msg);
     if (kind === 'estimate') job.approval = 'pending';
@@ -308,6 +391,9 @@ const handlers = {
     const balance = rupees(Math.max(0, total - paid));
     const c = db.customers.find((x) => x.id === job.customer_id);
     c.udhaar = rupees((c.udhaar || 0) + balance);
+    if (balance > 0 && !c.udhaar_since) c.udhaar_since = new Date().toISOString();
+    c.visits = (c.visits || 0) + 1;
+    c.lifetime_spend = rupees((c.lifetime_spend || 0) + total);
     const inv = { id: nextId('invoice', 'INV'), at: new Date().toISOString(), job_id: job.id, reg: job.reg, customer: c.name, parts_total: t.parts_total, labour_total: t.labour_total, gst: t.gst, discount: disc, total, paid, balance, payment_mode };
     db.invoices.push(inv);
     job.status = 'closed'; job.invoice_id = inv.id; job.closed_at = inv.at;
@@ -325,7 +411,7 @@ const handlers = {
     const qty = Math.max(1, Math.round(quantity || part.reorder_level * 2));
     const po = { id: nextId('po', 'PO'), at: new Date().toISOString(), part_id: part.id, part: part.name, qty, supplier: part.supplier, status: 'sent' };
     db.purchase_orders.push(po);
-    db.outbox.push({ id: `M${db.outbox.length + 1}`, at: po.at, to: part.supplier, to_name: part.supplier, channel: 'whatsapp', kind: 'purchase_order', language: 'English', text: `PO ${po.id}: Please send ${qty} x ${part.name} to Sri Sai Two Wheeler Works today.`, status: 'sent' });
+    db.outbox.push({ id: `M${db.outbox.length + 1}`, at: po.at, to: part.supplier, to_name: part.supplier, channel: 'whatsapp', kind: 'purchase_order', language: 'English', text: `PO ${po.id}: Please send ${qty} x ${part.name} to ${db.garage.name} today.`, status: 'sent' });
     return { ok: true, po_id: po.id, supplier: part.supplier, qty, _summary: `${po.id}: ${qty} x ${part.name} → ${part.supplier}` };
   },
 
@@ -341,6 +427,8 @@ const handlers = {
       open_jobs: db.jobs.filter((j) => j.status !== 'closed').map((j) => ({ id: j.id, reg: j.reg, status: j.status, approval: j.approval })),
       udhaar_outstanding: db.customers.filter((c) => c.udhaar > 0).map((c) => ({ name: c.name, amount: c.udhaar })),
       low_stock: db.parts.filter((p) => p.stock <= p.reorder_level).map((p) => ({ part_id: p.id, name: p.name, stock: p.stock })),
+      udhaar_collected: db.payments.filter((p) => p.at.slice(0, 10) === today).reduce((s, p) => s + p.amount, 0),
+      appointments_today: db.appointments.filter((a) => a.slot.slice(0, 10) === istNow().slice(0, 10)).map((a) => ({ time: a.slot.slice(11), customer: a.customer_name, service: a.service })),
       _summary: `Day summary: ₹${inv.reduce((s, i) => s + i.total, 0)} from ${inv.length} invoice(s)`,
     };
   },
@@ -352,6 +440,134 @@ const handlers = {
     const fb = { at: new Date().toISOString(), reg: normalizeReg(reg_number), customer: c?.name || 'Customer', rating, language, feedback_original, shareable_post };
     db.feedback.push(fb);
     return { ok: true, saved: true, share_card_ready: true, _summary: `Feedback ${'★'.repeat(Math.round(rating || 0))} from ${fb.customer}`, _share: fb };
+  },
+  check_credit_risk({ customer, requested_amount }) {
+    const db = load();
+    const found = findCustomer(db, customer);
+    if (!found.c) return notFound(db, customer, found);
+    const c = found.c;
+    const outstanding = c.udhaar || 0;
+    const daysOut = c.udhaar ? daysSince(c.udhaar_since) : 0;
+    const req = Math.max(0, requested_amount || 0);
+    const reasons = [];
+    let score = 70;
+    score += Math.min(15, (c.visits || 0) * 1.5); reasons.push(`${c.visits || 0} past visits, lifetime spend ₹${c.lifetime_spend || 0}`);
+    score += Math.min(10, (c.lifetime_spend || 0) / 2000);
+    if (c.late_payments) { score -= c.late_payments * 12; reasons.push(`${c.late_payments} late payment(s) before`); }
+    if (outstanding) {
+      score -= Math.min(25, outstanding / 150);
+      score -= daysOut > 60 ? 25 : daysOut > 30 ? 12 : 0;
+      reasons.push(`₹${outstanding} udhaar pending for ${daysOut} days`);
+    } else reasons.push('no pending udhaar');
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    const risk = score >= 65 ? 'low' : score >= 40 ? 'medium' : 'high';
+    const ceiling = Math.min(3000, (c.lifetime_spend || 0) * 0.15 + (c.visits || 0) * 100);
+    const limit = risk === 'high' ? 0 : Math.max(0, Math.floor((ceiling * (risk === 'medium' ? 0.5 : 1) - outstanding) / 50) * 50);
+    const decision = !req ? null : req <= limit ? 'allow_credit' : limit > 0 ? 'allow_partial_credit_rest_cash' : 'ask_full_payment_or_clear_old_dues';
+    return {
+      ok: true, customer: c.name, preferred_language: c.language, risk, score, outstanding_udhaar: outstanding, days_pending: daysOut,
+      recommended_credit_limit: limit, requested_amount: req || null, decision, reasons,
+      _summary: `${c.name}: ${risk} risk (${score}/100) · limit ₹${limit}`,
+    };
+  },
+
+  record_payment({ customer, amount, mode }) {
+    const db = load();
+    const found = findCustomer(db, customer);
+    if (!found.c) return notFound(db, customer, found);
+    const c = found.c;
+    const amt = rupees(Math.max(0, Number(amount) || 0));
+    if (!amt) return { ok: false, error: 'Amount must be more than zero' };
+    const before = c.udhaar || 0;
+    c.udhaar = rupees(Math.max(0, before - amt));
+    if (!c.udhaar) c.udhaar_since = null;
+    const pay = { id: nextId('pay', 'RC'), at: new Date().toISOString(), customer_id: c.id, name: c.name, amount: amt, mode: mode || 'cash' };
+    db.payments.push(pay);
+    return { ok: true, receipt_id: pay.id, customer: c.name, received: amt, udhaar_before: before, udhaar_remaining: c.udhaar, advance: rupees(Math.max(0, amt - before)), _summary: `${pay.id}: ₹${amt} from ${c.name} (${mode}) · udhaar left ₹${c.udhaar}` };
+  },
+
+  send_payment_reminder({ customer, language, message }) {
+    const db = load();
+    const found = findCustomer(db, customer);
+    if (!found.c) return notFound(db, customer, found);
+    const c = found.c;
+    if (!c.udhaar) return { ok: false, error: `${c.name} has no pending udhaar` };
+    const msg = { id: `M${db.outbox.length + 1}`, at: new Date().toISOString(), to: c.phone, to_name: c.name, customer_id: c.id, channel: 'whatsapp', kind: 'udhaar_reminder', language: language || c.language, text: message, attachment: { type: 'upi_link', amount: c.udhaar, url: upiLink(db.garage, c.udhaar, 'udhaar') }, status: 'sent' };
+    db.outbox.push(msg);
+    return { ok: true, message_id: msg.id, delivered_to: `${c.name} (${c.phone})`, amount: c.udhaar, _summary: `Udhaar reminder → ${c.name} ₹${c.udhaar} [${msg.language}]` };
+  },
+
+  get_service_due_list() {
+    const db = load();
+    const recent = (reg) => db.outbox.some((m) => m.kind === 'service_reminder' && m.reg === reg && daysSince(m.at) < 7);
+    const due = db.vehicles
+      .filter((v) => daysSince(v.last_service) > 90 && !db.jobs.some((j) => j.reg === v.reg && j.status !== 'closed') && !recent(v.reg))
+      .map((v) => { const c = db.customers.find((x) => x.id === v.customer_id); return { reg: v.reg, model: v.model, owner: c.name, preferred_language: c.language, days_since_service: daysSince(v.last_service) }; })
+      .sort((a, b) => b.days_since_service - a.days_since_service);
+    return { ok: true, count: due.length, due, _summary: `${due.length} vehicle(s) due for service` };
+  },
+
+  send_service_reminders({ messages }) {
+    const db = load();
+    const sent = [], failed = [];
+    for (const m of messages || []) {
+      const v = findVehicle(db, m.reg_number);
+      if (!v || !m.message) { failed.push(m.reg_number); continue; }
+      const c = db.customers.find((x) => x.id === v.customer_id);
+      db.outbox.push({ id: `M${db.outbox.length + 1}`, at: new Date().toISOString(), to: c.phone, to_name: c.name, customer_id: c.id, reg: v.reg, channel: 'whatsapp', kind: 'service_reminder', language: m.language || c.language, text: m.message, status: 'sent' });
+      db.reminders.push({ reg: v.reg, customer_id: c.id, due: istNow().slice(0, 10), language: m.language || c.language, reason: 'service overdue', sent_at: new Date().toISOString() });
+      sent.push(`${c.name} (${m.language || c.language})`);
+    }
+    return { ok: sent.length > 0, sent: sent.length, to: sent, failed, _units: sent.length, _summary: `Service reminders → ${sent.join(', ') || 'none'}` };
+  },
+
+  book_appointment({ customer, slot, service, phone, confirmation_message }) {
+    const db = load();
+    const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})/.exec(String(slot || ''));
+    if (!m) return { ok: false, error: 'slot must be YYYY-MM-DDTHH:MM in garage local time', now: istNow() };
+    const hour = Number(m[2]);
+    const at = `${m[1]}T${String(hour).padStart(2, '0')}:${m[3]}`;
+    if (at < istNow()) return { ok: false, error: 'That time has already passed', now: istNow() };
+    if (hour < 9 || hour >= 20) return { ok: false, error: 'Garage is open 09:00 to 20:00', now: istNow() };
+    const found = findCustomer(db, customer);
+    const c = found.c;
+    const cap = db.bay_capacity_per_hour || 2;
+    const inHour = (s) => db.appointments.filter((a) => a.status === 'booked' && a.slot.slice(0, 13) === s.slice(0, 13)).length;
+    if (inHour(at) >= cap) {
+      const free = [];
+      for (let d = 0; d < 3 && free.length < 3; d++) {
+        const day = new Date(`${m[1]}T00:00:00+05:30`); day.setDate(day.getDate() + d);
+        const ds = istNow(day).slice(0, 10);
+        for (let h = d === 0 ? hour + 1 : 9; h < 20 && free.length < 3; h++) {
+          const s = `${ds}T${String(h).padStart(2, '0')}:00`;
+          if (s > istNow() && inHour(s) < cap) free.push(s);
+        }
+      }
+      return { ok: false, error: 'slot_full', requested: at, free_slots: free, hint: 'Offer one of the free slots.' };
+    }
+    const appt = {
+      id: nextId('appt', 'B'), slot: at, service, status: 'booked', created_at: new Date().toISOString(),
+      customer_id: c?.id || null, customer_name: c?.name || String(customer), phone: c?.phone || phone || '', reg: found.v?.reg || null, model: found.v?.model || null, language: c?.language || null,
+    };
+    db.appointments.push(appt);
+    if (confirmation_message && appt.phone) {
+      db.outbox.push({ id: `M${db.outbox.length + 1}`, at: new Date().toISOString(), to: appt.phone, to_name: appt.customer_name, customer_id: appt.customer_id, channel: 'whatsapp', kind: 'booking', language: appt.language || 'English', text: confirmation_message, status: 'sent' });
+    }
+    const sameDay = db.appointments.filter((a) => a.status === 'booked' && a.slot.slice(0, 10) === m[1]).length;
+    return { ok: true, booking_id: appt.id, slot: at, customer: appt.customer_name, known_customer: !!c, customer_language: appt.language, bookings_that_day: sameDay, confirmation_sent: !!(confirmation_message && appt.phone), _summary: `${appt.id}: ${appt.customer_name} · ${service} · ${at.replace('T', ' ')}` };
+  },
+
+  receive_stock({ part_id, po_id, quantity }) {
+    const db = load();
+    let po = po_id ? db.purchase_orders.find((p) => p.id === String(po_id).toUpperCase().replace(/\s/g, '')) : null;
+    if (!po && part_id) po = [...db.purchase_orders].reverse().find((p) => p.part_id === String(part_id).toUpperCase() && p.status === 'sent');
+    const pid = po?.part_id || String(part_id || '').toUpperCase();
+    const part = db.parts.find((p) => p.id === pid);
+    if (!part) return { ok: false, error: 'Tell me which part (part_id) or purchase order (po_id) arrived', open_pos: db.purchase_orders.filter((p) => p.status === 'sent').map((p) => `${p.id}: ${p.qty} x ${p.part}`) };
+    const qty = Math.max(1, Math.round(quantity || po?.qty || 1));
+    part.stock += qty;
+    if (po) { po.status = 'received'; po.received_at = new Date().toISOString(); po.received_qty = qty; }
+    return { ok: true, part: part.name, received: qty, stock_now: part.stock, po_closed: po?.id || null, _summary: `Received ${qty} x ${part.name}${po ? ` (${po.id})` : ''} · stock ${part.stock}` };
   },
 };
 
@@ -368,16 +584,44 @@ export async function executeTool(name, args = {}) {
   }
   const ms = Math.round((performance.now() - t0) * 10) / 10;
   const summary = result._summary || (result.error ? `${name} failed: ${result.error}` : name);
-  if (result.ok !== false) logEvent(name, summary, ms);
+  if (result.ok !== false) logEvent(name, summary, ms, result._units ?? 1);
   save();
   return { result, ms, summary };
 }
 
-export function approveEstimate(jobId) {
+// ---- Customer side (mock WhatsApp webhooks). Each returns an [EVENT] line for the voice agent, or null. ----
+
+export function approveEstimate(jobId, approved = true) {
   const db = load();
-  const job = db.jobs.find((j) => j.id === jobId);
+  const job = db.jobs.find((j) => j.id === String(jobId).toUpperCase());
   if (!job || job.approval !== 'pending') return null;
-  job.approval = 'approved';
+  job.approval = approved ? 'approved' : 'rejected';
   save();
   return job;
+}
+
+export function customerReply(jobId, approved) {
+  const job = approveEstimate(jobId, approved);
+  if (!job) return null;
+  return approved
+    ? `[EVENT] WhatsApp: ${job.customer_name} replied "OK, go ahead" and APPROVED the estimate for job ${job.id} (${job.reg}).`
+    : `[EVENT] WhatsApp: ${job.customer_name} REJECTED the estimate for job ${job.id} (${job.reg}) and wants a call before any extra work. Tell the mechanic and suggest calling them.`;
+}
+
+/** Customer tapped a UPI link: either a "vehicle ready" bill or an udhaar reminder. */
+export async function customerPaid(messageId) {
+  const db = load();
+  const msg = db.outbox.find((m) => m.id === messageId);
+  if (!msg || msg.attachment?.type !== 'upi_link' || msg.paid) return null;
+  msg.paid = true;
+  const amount = msg.attachment.amount;
+  if (msg.kind === 'udhaar_reminder') {
+    const c = db.customers.find((x) => x.id === msg.customer_id);
+    const { result } = await executeTool('record_payment', { customer: c.name, amount, mode: 'upi' });
+    return `[EVENT] UPI: ${c.name} paid ₹${amount} against udhaar (receipt ${result.receipt_id}). Remaining udhaar ₹${result.udhaar_remaining}. Already recorded; just announce it.`;
+  }
+  const job = db.jobs.find((j) => j.id === msg.job_id);
+  if (job) job.upi_paid = amount;
+  save();
+  return `[EVENT] UPI: ${msg.to_name} paid ₹${amount} for job ${msg.job_id} via the UPI link. Ask the mechanic if you should close the job and make the bill as paid by UPI.`;
 }

@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
   <title>MechMitra · Your voice helper for the garage</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><path d='M21.5 4.5a6 6 0 0 0-7.3 7.6L4.6 21.7a2.6 2.6 0 0 0 3.7 3.7l9.6-9.6a6 6 0 0 0 7.6-7.3l-3.6 3.6-3.1-.6-.6-3.1z' fill='white'/></svg>" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Tamil&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -19,10 +21,10 @@
       </div>
     </div>
     <div class="top-right">
-      <div class="lang" role="group" aria-label="Screen language">
-        <button data-lang="en" class="on">English</button>
-        <button data-lang="hi">हिन्दी</button>
-        <button data-lang="te">తెలుగు</button>
+      <div class="lang-wrap">
+        <span class="lang-h" data-t="replyLang">MechMitra speaks</span>
+        <div class="lang" id="langs" role="group" aria-label="Language"></div>
+        <label class="match"><input type="checkbox" id="matchMe" /> <span data-t="matchMe">Match my language</span></label>
       </div>
       <div class="conn" id="conn"><span class="dot"></span><span id="connText" data-t="offline">Not connected</span></div>
     </div>
@@ -46,19 +48,21 @@
           <svg viewBox="0 0 24 24" class="mic-icon"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
         </button>
         <div class="state" id="stateLabel" data-t="tapStart">Tap the button and speak</div>
-        <div class="state-sub" id="stateSub" data-t="tapHint">Speak naturally in Hindi, Telugu, Tamil, English, or a mix.</div>
-        <div class="speed" id="speed" hidden><span data-t="replyIn">Replied in</span> <b id="latNow">—</b></div>
+        <div class="state-sub" id="stateSub" data-t="tapHint">Speak in any language or mix.</div>
+        <div class="speed" id="speed" hidden>
+          <span data-t="heard">Heard you</span><i>→</i><span data-t="acted">acted</span> <b id="latAct">—</b><i>→</i><span data-t="spoke">replied</span> <b id="latNow">—</b>
+        </div>
       </div>
+
+      <div class="cam-row">
+        <button id="camBtn" class="cam-btn" disabled><span>📷</span> <span id="camLabel" data-t="camera">Show camera</span></button>
+        <small data-t="cameraHint">Point at a number plate, odometer or worn part.</small>
+      </div>
+      <div class="cam-view" id="camView" hidden><video id="camVideo" playsinline muted></video><span class="cam-live">● LIVE</span></div>
 
       <div class="try">
         <div class="try-h" data-t="trySaying">Try saying</div>
-        <div class="chips" id="examples">
-          <button class="ex">“TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai”</button>
-          <button class="ex">“Brake shoe aur oil change daal do”</button>
-          <button class="ex">“Customer ko WhatsApp pe estimate bhej do”</button>
-          <button class="ex">“Bill bana do, 1000 UPI, baaki udhaar”</button>
-          <button class="ex">“Aaj ka hisaab batao”</button>
-        </div>
+        <div class="chips" id="examples"></div>
       </div>
 
       <div class="convo-h" data-t="convo">Conversation</div>
@@ -71,43 +75,98 @@
       </form>
 
       <details class="advanced">
-        <summary data-t="advanced">Advanced (for demos)</summary>
+        <summary data-t="advanced">Demo controls</summary>
         <div class="adv-body">
           <label for="noise"><span data-t="noise">Add workshop noise to the mic</span> <b id="noiseVal">off</b></label>
           <input type="range" id="noise" min="0" max="100" value="0" />
           <div class="meter"><div id="micLevel"></div></div>
-          <div class="adv-row"><span data-t="latAvg">Average reply time</span><b><span id="latAvg">—</span></b></div>
-          <div class="adv-row"><span data-t="interrupts">Times you interrupted</span><b id="intCount">0</b></div>
           <div class="adv-row"><span data-t="model">AI model</span><b id="modelChip">—</b></div>
-          <svg id="spark" viewBox="0 0 120 40" preserveAspectRatio="none"></svg>
+          <button class="ghost" id="resetBtn" data-t="reset">Reset demo data</button>
         </div>
       </details>
     </section>
 
-    <!-- 2. Job -->
+    <!-- 2. Jobs -->
     <section class="card job" id="jobPanel">
-      <div class="step-label"><span>2</span><b data-t="jobTitle">Current job</b></div>
+      <div class="step-label"><span>2</span><b data-t="jobTitle">Jobs in the garage</b></div>
+      <div class="job-tabs" id="jobTabs"></div>
       <div id="jobBody" class="job-empty">
         <div class="bike-art">🛵</div>
         <p data-t="jobEmpty">No vehicle yet. Say the vehicle number and the problem to start a job.</p>
       </div>
     </section>
 
-    <!-- 3. Activity -->
+    <!-- 3. Side -->
     <section class="card side">
-      <div class="step-label"><span>3</span><b data-t="didTitle">What MechMitra did</b></div>
-      <ol class="feed" id="actions"><li class="empty" data-t="didEmpty">Every task MechMitra does will be listed here.</li></ol>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="did" class="on"><span data-t="tabDid">Done</span><i class="badge-n" hidden></i></button>
+        <button role="tab" data-tab="phone"><span data-t="tabPhone">Customer phone</span><i class="badge-n" hidden></i></button>
+        <button role="tab" data-tab="shop"><span data-t="tabShop">Shop</span><i class="badge-n" hidden></i></button>
+        <button role="tab" data-tab="impact"><span data-t="tabImpact">Impact</span></button>
+      </nav>
 
-      <div class="sub-h" data-t="msgTitle">Messages sent</div>
-      <div class="outbox" id="outbox"><div class="empty" data-t="msgEmpty">WhatsApp messages to customers and suppliers appear here.</div></div>
+      <div class="pane" data-pane="did">
+        <ol class="feed" id="actions"><li class="empty" data-t="didEmpty">Every task MechMitra does will be listed here.</li></ol>
+        <div id="shareCard"></div>
+      </div>
 
-      <div class="sub-h" data-t="stockTitle">Parts running low</div>
-      <ul class="stock" id="stock"></ul>
+      <div class="pane" data-pane="phone" hidden>
+        <p class="hint" data-t="phoneHint">Simulated customer WhatsApp.</p>
+        <div class="phone"><div class="outbox" id="outbox"><div class="empty" data-t="msgEmpty">WhatsApp messages appear here.</div></div></div>
+      </div>
 
-      <div id="shareCard"></div>
+      <div class="pane" data-pane="shop" hidden>
+        <div class="sub-h" data-t="bookings">Upcoming bookings</div>
+        <ul class="list" id="bookings"></ul>
+        <div class="sub-h" data-t="udhaarBook">Udhaar book</div>
+        <ul class="list" id="udhaar"></ul>
+        <div class="sub-h" data-t="lowStock">Parts running low</div>
+        <ul class="list stock" id="stock"></ul>
+      </div>
+
+      <div class="pane impact" data-pane="impact" hidden>
+        <div class="imp-block">
+          <div class="sub-h" data-t="iLatency">Response speed</div>
+          <div class="kv"><span data-t="iP50">Typical (p50)</span><b id="iP50">—</b></div>
+          <div class="kv"><span data-t="iP95">Slowest 5% (p95)</span><b id="iP95">—</b></div>
+          <div class="kv"><span data-t="iActed">Speech → first action</span><b id="iAct">—</b></div>
+          <svg id="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <small class="muted"><b id="iTurns">0</b> <span data-t="iTurns">replies measured</span></small>
+        </div>
+        <div class="imp-block">
+          <div class="sub-h" data-t="iCost">AI cost</div>
+          <div class="kv"><span data-t="iSession">This session</span><b id="iCost">₹0.00</b></div>
+          <div class="kv"><span data-t="iPerAction">Per action done</span><b id="iCostAct">—</b></div>
+          <div class="kv"><span data-t="iTokens">Tokens used</span><b id="iTokens">0</b></div>
+          <small class="muted" id="iCostNote" data-t="iEstimated">estimated from audio minutes</small>
+        </div>
+        <div class="imp-block">
+          <div class="sub-h" data-t="iValue">Value for the garage</div>
+          <div class="kv"><span data-t="iTime">Time saved today</span><b id="iSaved">0 min</b></div>
+          <div class="kv"><span data-t="iCollected">Udhaar collected today</span><b id="iCollected">₹0</b></div>
+          <div class="kv"><span data-t="iReminders">Reminders sent today</span><b id="iReminders">0</b></div>
+          <div class="kv"><span data-t="iCorrections">Spoken corrections handled</span><b id="iCorr">0</b></div>
+          <div class="kv"><span data-t="iInterrupts">Interruptions handled</span><b id="intCount">0</b></div>
+          <div class="kv"><span data-t="iGuard">"Done" claims double-checked and fixed</span><b id="iGuard">0</b></div>
+        </div>
+        <div class="imp-block">
+          <div class="sub-h" data-t="iReach">Language reach</div>
+          <div class="kv col"><span data-t="iScripts">Scripts heard from mechanics</span><div class="tags" id="iScripts"></div></div>
+          <div class="kv col"><span data-t="iCustLangs">Customer languages served today</span><div class="tags" id="iLangs"></div></div>
+        </div>
+        <button class="primary" id="reportBtn" data-t="iReport">Download session report</button>
+      </div>
     </section>
   </main>
 
+  <dialog id="accessDlg">
+    <form method="dialog" id="accessForm">
+      <h3 data-t="accessTitle">Enter access code</h3>
+      <p data-t="accessHint">This demo is protected.</p>
+      <input id="accessInput" type="password" autocomplete="off" required />
+      <button class="primary">OK</button>
+    </form>
+  </dialog>
   <div class="toast" id="toast" hidden></div>
   <script src="app.js" type="module"></script>
 </body>

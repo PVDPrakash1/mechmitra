@@ -1,0 +1,1606 @@
+{
+  "model": "gemini-3.8-live",
+  "mode": "audio",
+  "results": [
+    {
+      "id": "hi-intake",
+      "lang": "Hinglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        },
+        {
+          "name": "open_job_card",
+          "ok": true
+        }
+      ],
+      "act_ms": 637,
+      "speak_ms": 1125,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS09EK4521\"})",
+        "open_job_card({\"complaints\":[\"brake noise\",\"general service\"],\"reg_number\":\"TS09EK4521\"})"
+      ],
+      "heard": "भाई TS09EK4521 आई है। ब्रेक से आवाज आ रही है। जनरल सर्विस भी करना है।",
+      "reply": "TS 09 EK 4521, Splendor, Suresh garu ka. Service due hai, aur job card khol raha hoon.",
+      "tokens": 5057,
+      "usd": 0.00375,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-add-part",
+      "lang": "Hinglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 652,
+      "speak_ms": 1335,
+      "calls": [
+        "search_parts({\"query\":\"brake shoe\",\"vehicle_model\":\"Hero Splendor Plus\"})",
+        "add_part_to_job({\"part_id\":\"P006\",\"job_id\":\"J1041\",\"quantity\":1})"
+      ],
+      "heard": "Splendor mein brake shoe dal do.",
+      "reply": "Brake shoe stock mein 5 hai, 260 rupaye. J1041 mein daal raha hoon.",
+      "tokens": 4941,
+      "usd": 0.00347,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-correction",
+      "lang": "Hinglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "remove_part_from_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 1123,
+      "speak_ms": 2449,
+      "calls": [
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "remove_part_from_job({\"part_id\":\"P011\",\"job_id\":\"J1041\"})",
+        "search_parts({\"vehicle_model\":\"Hero Splendor Plus\",\"query\":\"clutch cable\"})",
+        "add_part_to_job({\"quantity\":1,\"job_id\":\"J1041\",\"part_id\":\"P014\"})"
+      ],
+      "heard": "Arey clutch plate galat dal diya, wo hata do sirf clutch cable chahiye.",
+      "reply": "Clutch plate hata diya. Nayi clutch cable daal di hai, J1041 mein. Rs 165 total hua.",
+      "tokens": 15742,
+      "usd": 0.01129,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-credit",
+      "lang": "Hinglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 586,
+      "speak_ms": 1312,
+      "calls": [
+        "check_credit_risk({\"customer\":\"Imran\",\"requested_amount\":800})"
+      ],
+      "heard": "Imran bhai 800 ka kaam udhar par bol rahe hain, de sakte hain kya?",
+      "reply": "Imran bhai ka purana 2,450 rupaye 74 dino se pending hai, risk high hai. Naya udhaar mat dijiye, pehle purana clear karwaiye.",
+      "tokens": 4994,
+      "usd": 0.00357,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-summary",
+      "lang": "Hinglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_day_summary",
+          "ok": true
+        }
+      ],
+      "act_ms": 654,
+      "speak_ms": 1305,
+      "calls": [
+        "get_day_summary({})"
+      ],
+      "heard": "आज का पूरा हिसाब बताओ। कितना कमाया और कितना उधार बाकी है?",
+      "reply": "Aaj ki kamayi abhi tak zero hai. Total udhaar teen hazaar pachaas rupaye baaki hai.",
+      "tokens": 4960,
+      "usd": 0.00338,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-intake",
+      "lang": "Tenglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 590,
+      "speak_ms": 1551,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS08JK9090\"})",
+        "open_job_card({\"reg_number\":\"TS08JK9090\",\"complaints\":[\"back tire puncture\"]})"
+      ],
+      "heard": "అన్న TS08JK9090 వచ్చింది. బ్యాక్ టైర్ పంక్చర్ ఉంది.",
+      "reply": "Job card J1041 khul gaya, TS 08 JK 9090, TVS Jupiter, Anjali Reddy garu ka.",
+      "tokens": 10173,
+      "usd": 0.00721,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-estimate-wa",
+      "lang": "Tenglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "send_customer_update",
+          "ok": true
+        }
+      ],
+      "act_ms": 772,
+      "speak_ms": 1663,
+      "calls": [
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "lookup_vehicle({\"reg_number\":\"TS09EK4521\"})",
+        "send_customer_update({\"message\":\"నమస్తే సురేష్ గారు, మీ స్ప్లెండర్ బ్రేక్ వర్క్ అంచనా మొత్తం రూ. 484. దయచేసి పని ప్రారంభించడానికి ఆమోదం తెలపగలరు.\",\"language\":\"Telugu\",\"kind\":\"estimate\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Splendor estimate entha ayindi? Suresh gariki WhatsApp lo pampu.",
+      "reply": "Total 484 rupayalu ayindi, Suresh gariki estimate WhatsApp pamputunnanu.",
+      "tokens": 5001,
+      "usd": 0.00331,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-payment",
+      "lang": "Tenglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "record_payment",
+          "ok": true
+        }
+      ],
+      "act_ms": 732,
+      "speak_ms": 1399,
+      "calls": [
+        "record_payment({\"customer\":\"Manjunath\",\"mode\":\"upi\",\"amount\":600})"
+      ],
+      "heard": "Manjunath garu ₹600 UPI lo pay chesaru. Valla udhar clear chey.",
+      "reply": "Manjunath garu 600 rupayalu UPI lo pay chesaru, valla udhar complete ga clear ayipoindi.",
+      "tokens": 4987,
+      "usd": 0.00353,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-intake",
+      "lang": "Tanglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 446,
+      "speak_ms": -5217,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TN22CX7788\"})"
+      ],
+      "heard": "TN 22CX7788 வந்துச்சு. ஸ்டார்ட் பண்ணும் போது ஜர்க் ஆகுது.",
+      "reply": "Acha, full number bataiye TN 22 CX 7788, Activa 6G, Priya Venkatesan avangalodu. Service due aairukku, jerk problem irukku. Job card open pannidatuma?",
+      "tokens": 10032,
+      "usd": 0.00735,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-stock",
+      "lang": "Tanglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 464,
+      "speak_ms": 1159,
+      "calls": [
+        "search_parts({\"query\":\"chain sprocket kit\",\"vehicle_model\":\"Bajaj Pulsar\"})"
+      ],
+      "heard": "Pulsar ke chain sprocket kit stock mein hai?",
+      "reply": "Pulsar ka chain sprocket kit abhi stock mein nahi hai, order karun?",
+      "tokens": 4977,
+      "usd": 0.00338,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-goods-in",
+      "lang": "Tanglish",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "receive_stock",
+          "ok": true
+        }
+      ],
+      "act_ms": 793,
+      "speak_ms": 1773,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Bajaj Pulsar\",\"query\":\"chain sprocket kit\"})",
+        "receive_stock({\"part_id\":\"P010\",\"quantity\":2})"
+      ],
+      "heard": "Roland kit irunthu Pulsar chain kit rendu vanthiruchu. Stock la podunga.",
+      "reply": "Received, stock la irukku. Inime Pulsar chain sprocket kit stock la 2 irukku.",
+      "tokens": 10149,
+      "usd": 0.00739,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "kn-intake",
+      "lang": "Kannada-English",
+      "snr": "clean",
+      "pass": false,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": false
+        }
+      ],
+      "act_ms": 409,
+      "speak_ms": 980,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"KA09MN3344\"})"
+      ],
+      "heard": "KA 09 MN 3344 ಬಂದಿದೆ. ಸರ್ವಿಸ್ ಮಾಡಬೇಕು.",
+      "reply": "KA 09 MN 3344, Manjunath Gowda avra Honda Activa. Service due ide matthe 600 rupayi udhaar pending ide. Job card tegeyana?",
+      "tokens": 4997,
+      "usd": 0.00349,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "kn-booking",
+      "lang": "Kannada-English",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "book_appointment",
+          "ok": true
+        }
+      ],
+      "act_ms": 814,
+      "speak_ms": 1659,
+      "calls": [
+        "book_appointment({\"service\":\"general service\",\"slot\":\"2026-12-06T11:00\",\"customer\":\"Manjunath\"})"
+      ],
+      "heard": "ನಾಳೆ ಬೆಳಗ್ಗೆ 11:00 ಗಂಟೆಗೆ ಮಂಜುನಾಥ್ ಅವರ ಆಕ್ಟಿವಾ ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ.",
+      "reply": "ನಾಳೆ ಬೆಳಗ್ಗೆ 11 ಗಂಟೆಗೆ ಮಂಜುನಾಥ್ ಅವರ ಆಕ್ಟಿವಾ ಸರ್ವಿಸ್ ಬುಕ್ ಆಯ್ತು.",
+      "tokens": 5040,
+      "usd": 0.00395,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-intake",
+      "lang": "Marathi",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": -1175,
+      "speak_ms": 1662,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"MH12PQ5678\"})",
+        "open_job_card({\"reg_number\":\"MH12PQ5678\",\"complaints\":[\"brake issue\"]})",
+        "search_parts({\"query\":\"brake shoe\",\"vehicle_model\":\"Hero Splendor Plus\"})"
+      ],
+      "heard": "MH 12 PQ 5678Brake neat lagat nahi.",
+      "reply": "J1041 khul gaya, Splendor, Sneha Patil ka. Brake shoe stock mein 5 hai, 260 rupaye. Service due hai inki.",
+      "tokens": 15344,
+      "usd": 0.01073,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-reminders",
+      "lang": "Marathi",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_service_due_list",
+          "ok": true
+        },
+        {
+          "name": "send_service_reminders",
+          "ok": true
+        }
+      ],
+      "act_ms": 726,
+      "speak_ms": null,
+      "calls": [
+        "get_service_due_list({})",
+        "send_service_reminders({\"messages\":[{\"language\":\"Hindi\",\"message\":\"इमरान जी, आपकी Bajaj Pulsar 150 की सर्विसिंग ड्यू है। कृपया बुकिंग के लिए संपर्क करें।\",\"reg_number\":\"TS07GH1234\"},{\"reg_number\":\"MH12PQ5678\",\"message\":\"स्नेहा ताई, तुमच्या Hero Splendor Plus ची सर्विसिंग बाकी आहे. अपॉइंटमेंटसाठी कृपया कॉल करा.\",\"language\":\"Marathi\"},{\"language\":\"Telugu\",\"message\":\"సురేష్ గారు, మీ Hero Splendor Plus సర్వీసింగ్ సమయం దాటింది. సర్వీస్ బుక్ చేసుకోవడానికి సంప్రదించండి.\",\"reg_number\":\"TS09EK4521\"},{\"language\":\"Kannada\",\"message\":\"ಮಂಜುನಾಥ್ ಅವರೇ, ನಿಮ್ಮ Honda Activa 6G ಸರ್ವಿಸ್ ಬಾಕಿ ಇದೆ. ದಯವಿಟ್ಟು ಸರ್ವೀಸ್ ಗಾಗಿ ಸಂಪರ್ಕಿಸಿ.\",\"reg_number\":\"KA05MN3344\"},{\"language\":\"Tamil\",\"message\":\"பிரியா அவர்களே, உங்கள் Honda Activa 6G சர்வீஸ் செய்ய வேண்டிய காலம் வந்துவிட்டது. தயவுசெய்து தொடர்பு கொள்ளவும்.\",\"reg_number\":\"TN22CX7788\"}]})"
+      ],
+      "heard": "Jainchi service baki ahe, tyana reminder pathva.",
+      "reply": "",
+      "tokens": 10459,
+      "usd": 0.00809,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "bn-stock",
+      "lang": "Bengali",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 3422,
+      "speak_ms": 4404,
+      "calls": [
+        "search_parts({\"query\":\"spark plug\"})"
+      ],
+      "heard": "spark plug stock a koto ache?",
+      "reply": "Spark plug stock mein 25 hai, 110 rupaye ka ek.",
+      "tokens": 4918,
+      "usd": 0.00338,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-po",
+      "lang": "English",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "reorder_part",
+          "ok": true
+        }
+      ],
+      "act_ms": 443,
+      "speak_ms": 1542,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Pulsar\",\"query\":\"chain sprocket kit\"})",
+        "reorder_part({\"part_id\":\"P010\",\"quantity\":2})"
+      ],
+      "heard": "Raise a purchase order for two Pulsar chain sprocket kits.",
+      "reply": "Ho gaya. Do Pulsar chain sprocket kit ka PO311 generate ho gaya hai.",
+      "tokens": 10172,
+      "usd": 0.00717,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-credit-close",
+      "lang": "English",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 1017,
+      "speak_ms": 2449,
+      "calls": [
+        "check_credit_risk({\"customer\":\"TS09EK4521\"})",
+        "close_job_and_invoice({\"job_id\":\"J1041\",\"amount_paid\":200,\"payment_mode\":\"udhaar\"})"
+      ],
+      "heard": "Splendor is done. Customer is paying 200 now, rest on credit.",
+      "reply": "Ho gaya, J1041 bill ban gaya. Total 413 rupaye, 200 pay kiya aur 213 udhaar mein daal diya.",
+      "tokens": 10199,
+      "usd": 0.00809,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-oil",
+      "lang": "Hindi",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 844,
+      "speak_ms": 1810,
+      "calls": [
+        "search_parts({\"query\":\"engine oil\",\"vehicle_model\":\"Hero Splendor Plus\"})",
+        "add_part_to_job({\"quantity\":1,\"part_id\":\"P001\",\"job_id\":\"J1041\"})",
+        "add_labour({\"rate_key\":\"oil_change_labour\",\"description\":\"oil change labour\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Splendor mein engine oil badalna hai, 1 L tel dal do.",
+      "reply": "Engine oil daal diya, J1041 mein. 380 rupaye ka part add hua hai.",
+      "tokens": 10234,
+      "usd": 0.00737,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mix-hi-te",
+      "lang": "Hindi+Telugu switch",
+      "snr": "clean",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 756,
+      "speak_ms": 1347,
+      "calls": [
+        "search_parts({\"query\":\"air filter\",\"vehicle_model\":\"Hero Splendor Plus\"})"
+      ],
+      "heard": "Splendor ke liye air filter hai kya? Le ke pote order chaiye.",
+      "reply": "Splendor ka air filter stock mein 6 hai, 180 rupaye ka ek hai.",
+      "tokens": 5012,
+      "usd": 0.00349,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-intake",
+      "lang": "Hinglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        },
+        {
+          "name": "open_job_card",
+          "ok": true
+        }
+      ],
+      "act_ms": 564,
+      "speak_ms": 1091,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS09EK4521\"})",
+        "open_job_card({\"complaints\":[\"brake noise\",\"general service\"],\"reg_number\":\"TS09EK4521\"})"
+      ],
+      "heard": "TS09EK4521 ब्रेक से आवाज आ रही है। जनरल सर्विस भी करना है।",
+      "reply": "TS 09 EK 4521, Splendor, Suresh garu ka gaadi. Service due hai, job card khol raha hoon.",
+      "tokens": 5051,
+      "usd": 0.00367,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-add-part",
+      "lang": "Hinglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 538,
+      "speak_ms": 1235,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Hero Splendor Plus\",\"query\":\"brake shoe\"})",
+        "add_part_to_job({\"part_id\":\"P006\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Splendor mein brake shoe dal do.",
+      "reply": "Brake shoe stock mein 5 hai, 260 rupaye. Dal raha hoon J1041 mein.",
+      "tokens": 4940,
+      "usd": 0.00339,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-correction",
+      "lang": "Hinglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "remove_part_from_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 1069,
+      "speak_ms": 2786,
+      "calls": [
+        "search_parts({\"query\":\"clutch cable\",\"vehicle_model\":\"Hero Splendor Plus\"})",
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "remove_part_from_job({\"job_id\":\"J1041\",\"part_id\":\"P011\"})",
+        "add_part_to_job({\"part_id\":\"P014\",\"job_id\":\"J1041\",\"quantity\":1})"
+      ],
+      "heard": "Arey clutch plate galat dal diya. Woh hata do. Sirf clutch cable chahiye.",
+      "reply": "Clutch plate hata diya. Clutch cable J1041 mein daal diya hai, total 165 rupaye.",
+      "tokens": 21245,
+      "usd": 0.01518,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-credit",
+      "lang": "Hinglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 623,
+      "speak_ms": 1238,
+      "calls": [
+        "check_credit_risk({\"customer\":\"Imran\",\"requested_amount\":800})"
+      ],
+      "heard": "Imran bhai 800 ka kaam udhar par bol rahe hain, de sakte hain kya?",
+      "reply": "Imran bhai ka risk high hai, purana 2450 rupaye pending hai. Naya udhaar dena theek nahi rahega.",
+      "tokens": 4994,
+      "usd": 0.00354,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-summary",
+      "lang": "Hinglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_day_summary",
+          "ok": true
+        }
+      ],
+      "act_ms": 539,
+      "speak_ms": 1200,
+      "calls": [
+        "get_day_summary({})"
+      ],
+      "heard": "आज का पूरा हिसाब बताओ। कितना कमाया और कितना उधार बाकी है?",
+      "reply": "Aaj ki kamai 0 rupaye hai. Kul udhaar 3,050 rupaye baaki hai, jisme se Imran Khan ka 2,450 aur Manjunath Gowda ka 600 rupaye hai.",
+      "tokens": 4955,
+      "usd": 0.0034,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-intake",
+      "lang": "Tenglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 607,
+      "speak_ms": 1068,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS08JK9090\"})"
+      ],
+      "heard": "Anna TS08JK9090 vachindi back tyre puncture undi.",
+      "reply": "Anjali Reddy garu, TVS Jupiter TS 08 JK 9090 vachindi. Job card khulshana?",
+      "tokens": 5004,
+      "usd": 0.00354,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-estimate-wa",
+      "lang": "Tenglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "send_customer_update",
+          "ok": true
+        }
+      ],
+      "act_ms": 606,
+      "speak_ms": 1882,
+      "calls": [
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "send_customer_update({\"job_id\":\"J1041\",\"message\":\"నమస్కారం సురేష్ గారు, మీ స్ప్లెండర్ సర్వీస్ ఎస్టిమేట్ మొత్తం రూ. 484. దయచేసి ఆమోదించండి.\",\"language\":\"Telugu\",\"kind\":\"estimate\"})"
+      ],
+      "heard": "Splendor estimate entha ayindi Suresh gariki WhatsApp lo pampu.",
+      "reply": "Total 484 rupayalu ayindi, Suresh gariki WhatsApp lo pampinchesa.",
+      "tokens": 10225,
+      "usd": 0.00733,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-payment",
+      "lang": "Tenglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "record_payment",
+          "ok": true
+        }
+      ],
+      "act_ms": 602,
+      "speak_ms": 1187,
+      "calls": [
+        "record_payment({\"mode\":\"upi\",\"amount\":600,\"customer\":\"Manjunath\"})"
+      ],
+      "heard": "Manjunath garu ₹600 UPI lo pay chesaru. Valla udhar clear chey.",
+      "reply": "Manjunath garu ₹600 UPI lo pay chesaru, valla udhaar clear ayipoindi.",
+      "tokens": 4987,
+      "usd": 0.0035,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-intake",
+      "lang": "Tanglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": -2213,
+      "speak_ms": -5121,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TN22CX7788\"})",
+        "open_job_card({\"reg_number\":\"TN22CX7788\",\"complaints\":[\"jerk at start\"]})"
+      ],
+      "heard": "TN 22CX7788 vanthuchu.start pannum podhu jerk aaguthu.",
+      "reply": "TN 22 poora Job J1041 open aayiduchu. Priya avanga Activa 6G service due ah irukku. clutch check pannalam.",
+      "tokens": 15205,
+      "usd": 0.01117,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-stock",
+      "lang": "Tanglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 464,
+      "speak_ms": 1216,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Bajaj Pulsar 150\",\"query\":\"chain sprocket kit\"})"
+      ],
+      "heard": "Pulsar ki chain sprocket kit stock mein hai?",
+      "reply": "Pulsar ki chain sprocket kit abhi out of stock hai, order karun supplier se?",
+      "tokens": 4981,
+      "usd": 0.00344,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-goods-in",
+      "lang": "Tanglish",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "receive_stock",
+          "ok": true
+        }
+      ],
+      "act_ms": 523,
+      "speak_ms": 1619,
+      "calls": [
+        "search_parts({\"query\":\"chain kit\",\"vehicle_model\":\"Bajaj Pulsar\"})",
+        "receive_stock({\"quantity\":2,\"part_id\":\"P010\"})"
+      ],
+      "heard": "Roland கிட்ட இருந்து Pulsar Chain Kit 2 வந்துருச்சு. ஸ்டாக்ல போடுங்க.",
+      "reply": "Received and added கடைசி வேலையில் ஜாப் கார்டு எதுவும் இல்லை, ஸ்டாக்ல மட்டும் சேர்த்தாச்சு. அடுத்த வண்டி எதுன்னு சொல்லுங்க.",
+      "tokens": 15381,
+      "usd": 0.01103,
+      "errors": [],
+      "self_corrections": 1
+    },
+    {
+      "id": "kn-intake",
+      "lang": "Kannada-English",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 424,
+      "speak_ms": 959,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"KA05MN3344\"})"
+      ],
+      "heard": "के 05 MN 3344 ಬಂದಿದೆ. ಸರ್ವಿಸ್ ಮಾಡಬೇಕು.",
+      "reply": "KA 05 MN 3344, Honda Activa 6G. Service due hai, aur purana udhaar 600 rupaye hai. Kya complaints hai?",
+      "tokens": 4997,
+      "usd": 0.00348,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "kn-booking",
+      "lang": "Kannada-English",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "book_appointment",
+          "ok": true
+        }
+      ],
+      "act_ms": 454,
+      "speak_ms": 1171,
+      "calls": [
+        "book_appointment({\"service\":\"general service\",\"customer\":\"Manjunath\",\"slot\":\"2026-12-06T11:00\"})"
+      ],
+      "heard": "ನಾಳೆ ಬೆಳಗ್ಗೆ 11:00 ಗಂಟೆಗೆ ಮಂಜುನಾಥ್ ಅವರ ಆಕ್ಟಿವಾ ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ.",
+      "reply": "Booking confirm aagide, Manjunath avara Activa service naale belagge 11:00 gantege. WhatsApp confirmation message Kannada nalli kalisabeka?",
+      "tokens": 5033,
+      "usd": 0.00383,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-intake",
+      "lang": "Marathi",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": -1233,
+      "speak_ms": 1130,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"MH12PQ5678\"})",
+        "open_job_card({\"complaints\":[\"brake\"],\"reg_number\":\"MH12PQ5678\"})"
+      ],
+      "heard": "MH 12 PQ 5678Break neat lagat nahi.",
+      "reply": "Job J1041 Splendor ke liye khul gaya. Inka service due hai aur brake check karna hai.",
+      "tokens": 10099,
+      "usd": 0.00696,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-reminders",
+      "lang": "Marathi",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_service_due_list",
+          "ok": true
+        },
+        {
+          "name": "send_service_reminders",
+          "ok": true
+        }
+      ],
+      "act_ms": 655,
+      "speak_ms": 2487,
+      "calls": [
+        "get_service_due_list({})",
+        "send_service_reminders({\"messages\":[{\"reg_number\":\"TS07GH1234\",\"message\":\"नमस्ते इमरान खान! आपकी बजाज पल्सर 150 की सर्विस ड्यू हो गई है। कृपया श्री साई टू व्हीलर वर्क्स में अपॉइंटमेंट बुक करें।\",\"language\":\"Hindi\"},{\"message\":\"नमस्कार स्नेहा पाटील! तुमच्या हिरो स्प्लेंडर प्लसची सर्व्हिसिंग बाकी आहे. कृपया श्री साई टू व्हीलर वर्क्समध्ये अपॉइंटमेंट बुक करा.\",\"reg_number\":\"MH12PQ5678\",\"language\":\"Marathi\"},{\"reg_number\":\"TS09EK4521\",\"message\":\"నమస్కారం సురేష్ కుమార్! మీ హీరో స్ప్లెండర్ ప్లస్ సర్వీసింగ్ సమయం వచ్చింది. దయచేసి శ్రీ సాయి టూ వీలర్ వర్క్స్‌లో అపాయింట్‌మెంట్ బుక్ చేసుకోండి.\",\"language\":\"Telugu\"},{\"language\":\"Kannada\",\"reg_number\":\"KA05MN3344\",\"message\":\"ನಮಸ್ಕಾರ ಮಂಜುನಾಥ್ ಗೌಡ! ನಿಮ್ಮ ಹೋಂಡಾ ಆಕ್ಟಿವಾ 6G ಸರ್ವಿಸ್ ಬಾಕಿ ಇದೆ. ದಯವಿಟ್ಟು ಶ್ರೀ ಸಾಯಿ ಟೂ ವೀಲರ್ ವರ್ಕ್ಸ್‌ನಲ್ಲಿ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ.\"},{\"language\":\"Tamil\",\"reg_number\":\"TN22CX7788\",\"message\":\"வணக்கம் பிரியா வெங்கடேசன்! உங்கள் ஹோண்டா ஆக்டிவா 6G சர்வீஸ் செய்ய வேண்டிய காலம் வந்துவிட்டது. தயவுசெய்து ஸ்ரீ சாய் டூ வீலர் வொர்க்ஸில் அப்பாயிண்ட்மென்ட் புக் செய்யுங்கள்.\"}]})"
+      ],
+      "heard": "service baki ahe tyana reminder pathva.",
+      "reply": "Paanch customers ko unke languages mein service reminders bhej diye gaye hain.",
+      "tokens": 10525,
+      "usd": 0.00787,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "bn-stock",
+      "lang": "Bengali",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 1040,
+      "speak_ms": 1473,
+      "calls": [
+        "search_parts({\"query\":\"spark plug\"})"
+      ],
+      "heard": "spark plug stock a koto ache?",
+      "reply": "Spark plug stock mein 25 hai, 110 rupaye ka ek.",
+      "tokens": 4913,
+      "usd": 0.00332,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-po",
+      "lang": "English",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "reorder_part",
+          "ok": true
+        }
+      ],
+      "act_ms": 526,
+      "speak_ms": 1476,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Bajaj Pulsar\",\"query\":\"chain sprocket kit\"})",
+        "reorder_part({\"part_id\":\"P010\",\"quantity\":2})"
+      ],
+      "heard": "Raise a purchase order for two Pulsar chain sprocket kits.",
+      "reply": "Purchase order PO311 raise ho gaya hai, 2 Pulsar chain sprocket kits ke liye.",
+      "tokens": 10174,
+      "usd": 0.0071,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-credit-close",
+      "lang": "English",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 748,
+      "speak_ms": 2263,
+      "calls": [
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "check_credit_risk({\"requested_amount\":213,\"customer\":\"TS09EK4521\"})",
+        "close_job_and_invoice({\"amount_paid\":200,\"job_id\":\"J1041\",\"payment_mode\":\"udhaar\"})"
+      ],
+      "heard": "Splendor is done. Customer is paying 200 now, rest on credit.",
+      "reply": "Ho gaya, Suresh garu ka Splendor ka job band ho gaya. 200 rupaye mil gaye aur 213 rupaye udhaar mein jud gaye.",
+      "tokens": 15520,
+      "usd": 0.01109,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-oil",
+      "lang": "Hindi",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 488,
+      "speak_ms": 1667,
+      "calls": [
+        "search_parts({\"query\":\"engine oil\",\"vehicle_model\":\"Hero Splendor Plus\"})",
+        "add_part_to_job({\"job_id\":\"J1041\",\"part_id\":\"P001\",\"quantity\":1})",
+        "add_labour({\"rate_key\":\"oil_change_labour\",\"description\":\"Oil change\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Splendor में इंजन ऑयल बदलना है। 1 लीटर तेल डाल दो।",
+      "reply": "Ho gaya, engine oil aur labour charge add kar diya. Total bill hua 566 rupaye.",
+      "tokens": 10220,
+      "usd": 0.007,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mix-hi-te",
+      "lang": "Hindi+Telugu switch",
+      "snr": "10",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 424,
+      "speak_ms": 911,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Hero Splendor Plus\",\"query\":\"air filter\"})"
+      ],
+      "heard": "Splendor ke liye air filter hai kya?",
+      "reply": "Haan, air filter stock mein hai. 180 rupaye ka ek hai aur stock mein 6 pieces hain.",
+      "tokens": 4960,
+      "usd": 0.00331,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-intake",
+      "lang": "Hinglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        },
+        {
+          "name": "open_job_card",
+          "ok": true
+        }
+      ],
+      "act_ms": 920,
+      "speak_ms": 1474,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS09EK4521\"})",
+        "open_job_card({\"complaints\":[\"brake noise\",\"general service\"],\"reg_number\":\"TS09EK4521\"})"
+      ],
+      "heard": "I 09 BK 4521 I है। ब्रेक से आवाज आ रही है। जनरल सर्विस भी करना है।",
+      "reply": "TS 09 EK 4521, Splendor, Suresh garu ka hai. Service due hai, job card khol raha hoon.",
+      "tokens": 5066,
+      "usd": 0.0037,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-add-part",
+      "lang": "Hinglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 422,
+      "speak_ms": 1113,
+      "calls": [
+        "search_parts({\"query\":\"brake shoe\",\"vehicle_model\":\"Hero Splendor Plus\"})",
+        "add_part_to_job({\"job_id\":\"J1041\",\"part_id\":\"P006\",\"quantity\":1})"
+      ],
+      "heard": "Splendor mein brake shoe dal do.",
+      "reply": "Brake shoe stock mein 5 hai, 260 rupaye ka ek hai. Job J1041 mein daal raha hoon.",
+      "tokens": 4938,
+      "usd": 0.00336,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-correction",
+      "lang": "Hinglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "remove_part_from_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 1259,
+      "speak_ms": 2572,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Hero Splendor Plus\",\"query\":\"clutch cable\"})",
+        "remove_part_from_job({\"job_id\":\"J1041\",\"part_id\":\"P011\"})",
+        "add_part_to_job({\"part_id\":\"P014\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Arey clutch plate galat dal diya. Woh hata do. Sirf clutch cable chahiye.",
+      "reply": "Ho gaya, clutch plate hata diya aur clutch cable add kar diya, 165 rupaye total hua.",
+      "tokens": 10293,
+      "usd": 0.00766,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-credit",
+      "lang": "Hinglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 434,
+      "speak_ms": 1216,
+      "calls": [
+        "check_credit_risk({\"customer\":\"Imran\",\"requested_amount\":800})"
+      ],
+      "heard": "Imran bhai 800 ka kaam udhar par bol rahe hain. De sakte hain kya?",
+      "reply": "High risk hai. Inka 2,450 rupaye purana udhaar 74 dino se pending hai, abhi aur udhaar mat dijiye.",
+      "tokens": 4990,
+      "usd": 0.0035,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-summary",
+      "lang": "Hinglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_day_summary",
+          "ok": true
+        }
+      ],
+      "act_ms": 479,
+      "speak_ms": 1052,
+      "calls": [
+        "get_day_summary({})"
+      ],
+      "heard": "आज का पूरा हिसाब बताओ। कितना कमाया और कितना उधार बाकी है?",
+      "reply": "Aaj abhi tak koi kamayi nahi hui. Kul udhaar 3,050 rupaye baaki hai, jisme Imran Khan ka 2,450 aur Manjunath Gowda ka 600 rupaye shamil hai.",
+      "tokens": 4952,
+      "usd": 0.00338,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-intake",
+      "lang": "Tenglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 452,
+      "speak_ms": 1024,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS08JK9090\"})"
+      ],
+      "heard": "Anna, PS08JK9090",
+      "reply": "TS 08 JK 9090, TVS Jupiter, Anjali Reddy garu. Kya kaam hai?",
+      "tokens": 4963,
+      "usd": 0.00343,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-estimate-wa",
+      "lang": "Tenglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "send_customer_update",
+          "ok": true
+        }
+      ],
+      "act_ms": 561,
+      "speak_ms": 1859,
+      "calls": [
+        "get_job_estimate({\"job_id\":\"J1041\"})",
+        "send_customer_update({\"language\":\"Telugu\",\"message\":\"నమస్కారం సురేష్ గారు, మీ వాహనం TS09EK4521 ఎస్టిమేట్ రూ. 484 (బ్రేక్ షూ మరియు లేబర్). దయచేసి అనుమతించండి.\",\"job_id\":\"J1041\",\"kind\":\"estimate\"})"
+      ],
+      "heard": "Splendor estimate entha ayindi Suresh gariki WhatsApp lo pampu.",
+      "reply": "Total estimate 484 rupees ayindi, Suresh gariki WhatsApp pampesa.",
+      "tokens": 10231,
+      "usd": 0.00742,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "te-payment",
+      "lang": "Tenglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "record_payment",
+          "ok": true
+        }
+      ],
+      "act_ms": 652,
+      "speak_ms": 1466,
+      "calls": [
+        "record_payment({\"amount\":600,\"customer\":\"Manjunath\",\"mode\":\"upi\"})"
+      ],
+      "heard": "Manjunath garu ₹600 UPI lo pay chesaru. Valladhi order clear chey.",
+      "reply": "Manjunath garu ₹600 UPI lo pay chesaru, valladhi total udhaar clear ayipoindi.",
+      "tokens": 4985,
+      "usd": 0.0035,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-intake",
+      "lang": "Tanglish",
+      "snr": "0",
+      "pass": false,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": false
+        }
+      ],
+      "act_ms": -2176,
+      "speak_ms": -5458,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"TS09CX7788\"})"
+      ],
+      "heard": "N22CX7788start pannum podhu jerk aagudhu.",
+      "reply": "Vehicle number pura bataiye, sir.Pudhu vandi, TS09CX7788. Vandi model enna, owner peru enna?",
+      "tokens": 9947,
+      "usd": 0.00758,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-stock",
+      "lang": "Tanglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 528,
+      "speak_ms": 1142,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Bajaj Pulsar\",\"query\":\"chain sprocket kit\"})"
+      ],
+      "heard": "Pulsar-ku chain sprocket kit stock-la irukka?",
+      "reply": "Pulsar chain sprocket kit out of stock hai. Order karun? 1,450 rupees padega.",
+      "tokens": 4979,
+      "usd": 0.00341,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "ta-goods-in",
+      "lang": "Tanglish",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "receive_stock",
+          "ok": true
+        }
+      ],
+      "act_ms": 473,
+      "speak_ms": 1560,
+      "calls": [
+        "search_parts({\"query\":\"pulsar chain sprocket kit\"})",
+        "receive_stock({\"quantity\":2,\"part_id\":\"P010\"})"
+      ],
+      "heard": "Rolon kit-ல இருந்து Pulsar chain kit-ல இருந்து வந்துருச்சு. ஸ்டாக்ல போடுங்க.",
+      "reply": "Received! Pulsar chain sprocket kit 2 stockல ஆட் ஆயிடுச்சு.",
+      "tokens": 10175,
+      "usd": 0.00722,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "kn-intake",
+      "lang": "Kannada-English",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": true
+        }
+      ],
+      "act_ms": 481,
+      "speak_ms": 1137,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"KA 05 MN 3344\"})"
+      ],
+      "heard": "के 115 MN 3344 ಬಂದಿದೆ. ಸರ್ವಿಸ್ ಮಾಡಬೇಕು.",
+      "reply": "KA 05 MN 3344, Honda Activa 6G, Manjunath Gowda garu. Service due ide mathu 600 rupayi udhaar pending ide. Job card open madona?",
+      "tokens": 4999,
+      "usd": 0.00356,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "kn-booking",
+      "lang": "Kannada-English",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "book_appointment",
+          "ok": true
+        }
+      ],
+      "act_ms": 721,
+      "speak_ms": 1435,
+      "calls": [
+        "book_appointment({\"slot\":\"2026-12-06T11:00\",\"customer\":\"Manjunath\",\"service\":\"general service\"})"
+      ],
+      "heard": "ನಾಳೆ ಬೆಳಗ್ಗೆ 11:00 ಗಂಟೆಗೆ ಮಂಜುನಾಥ್ ಅವರ ಆಕ್ಟಿವಾ ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ.",
+      "reply": "Aaythu, Manjunath avara Activa service naale belagge 11 gantege book aagide. Sandesha kalisbeka?",
+      "tokens": 5033,
+      "usd": 0.00396,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-intake",
+      "lang": "Marathi",
+      "snr": "0",
+      "pass": false,
+      "checks": [
+        {
+          "name": "lookup_vehicle",
+          "ok": false
+        }
+      ],
+      "act_ms": -1105,
+      "speak_ms": 724,
+      "calls": [
+        "lookup_vehicle({\"reg_number\":\"MH12EQ5781\"})"
+      ],
+      "heard": "MX para EQ BadshahBreak neat lagat nahi.",
+      "reply": "Vehicle naya hai. Owner ka naam, mobile number, model, aur customer ka preferred language batao.",
+      "tokens": 10131,
+      "usd": 0.00866,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mr-reminders",
+      "lang": "Marathi",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "get_service_due_list",
+          "ok": true
+        },
+        {
+          "name": "send_service_reminders",
+          "ok": true
+        }
+      ],
+      "act_ms": 602,
+      "speak_ms": 2504,
+      "calls": [
+        "get_service_due_list({})",
+        "send_service_reminders({\"messages\":[{\"language\":\"Hindi\",\"message\":\"नमस्ते इमरान खान, आपकी Bajaj Pulsar 150 की सर्विस ड्यू हो गई है। कृपया अपॉइंटमेंट बुक करने के लिए संपर्क करें।\",\"reg_number\":\"TS07GH1234\"},{\"language\":\"Marathi\",\"reg_number\":\"MH12PQ5678\",\"message\":\"नमस्कार स्नेहा पाटील, तुमची Hero Splendor Plus ची सर्व्हिस ड्यू झाली आहे. कृपया अपॉइंटमेंट बुक करा.\"},{\"reg_number\":\"TS09EK4521\",\"language\":\"Telugu\",\"message\":\"నమస్కారం సురేష్ కుమార్ గారు, మీ Hero Splendor Plus సర్వీస్ సమయం మించిపోయింది. దయచేసి అపాయింట్మెంట్ బుక్ చేసుకోండి.\"},{\"language\":\"Kannada\",\"reg_number\":\"KA05MN3344\",\"message\":\"ನಮಸ್ಕಾರ ಮಂಜುನಾಥ್ ಗೌಡ ಅವರೇ, ನಿಮ್ಮ Honda Activa 6G ಸರ್ವಿಸ್ ಬಾಕಿ ಇದೆ. ದಯವಿಟ್ಟು ಅಪಾಯಿಂಟ್ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ.\"},{\"language\":\"Tamil\",\"reg_number\":\"TN22CX7788\",\"message\":\"வணக்கம் பிரியா வெங்கடேசன், உங்கள் Honda Activa 6G சர்வீஸ் காலம் முடிந்தது. தயவுசெய்து அப்பாயிண்ட்மென்ட் புக் செய்யவும்.\"}]})"
+      ],
+      "heard": "की सर्विस बाकी आहे. त्यांना रिमाइंडर पाठवा.",
+      "reply": "Paanch customers ko unke languages mein reminders bhej diye hain.",
+      "tokens": 10464,
+      "usd": 0.00806,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "bn-stock",
+      "lang": "Bengali",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 497,
+      "speak_ms": 1047,
+      "calls": [
+        "search_parts({\"query\":\"spark plug\"})"
+      ],
+      "heard": "spark plug stock",
+      "reply": "Spark plug stock mein 25 hai, 110 rupaye ka ek.",
+      "tokens": 4907,
+      "usd": 0.00326,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-po",
+      "lang": "English",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "reorder_part",
+          "ok": true
+        }
+      ],
+      "act_ms": 516,
+      "speak_ms": 1381,
+      "calls": [
+        "search_parts({\"query\":\"chain sprocket kit\",\"vehicle_model\":\"Bajaj Pulsar\"})",
+        "reorder_part({\"quantity\":2,\"part_id\":\"P010\"})"
+      ],
+      "heard": "Raise a purchase order for two Pulsar chain sprocket kits.",
+      "reply": "Ho gaya, do Pulsar chain sprocket kits ka PO311 raise ho gaya.",
+      "tokens": 10172,
+      "usd": 0.00723,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "en-credit-close",
+      "lang": "English",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "check_credit_risk",
+          "ok": true
+        }
+      ],
+      "act_ms": 924,
+      "speak_ms": 2087,
+      "calls": [
+        "check_credit_risk({\"customer\":\"TS09EK4521\"})",
+        "close_job_and_invoice({\"amount_paid\":200,\"payment_mode\":\"cash\",\"job_id\":\"J1041\"})"
+      ],
+      "heard": "Splendor is done. Customer is paying 200 now, rest on credit.",
+      "reply": "Ho gaya. Suresh Kumar ka Splendor ka job card band ho gaya, 213 rupaye udhaar mein dal diye.",
+      "tokens": 10186,
+      "usd": 0.00773,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "hi-oil",
+      "lang": "Hindi",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "add_part_to_job",
+          "ok": true
+        }
+      ],
+      "act_ms": 708,
+      "speak_ms": 1857,
+      "calls": [
+        "search_parts({\"vehicle_model\":\"Hero Splendor Plus\",\"query\":\"engine oil\"})",
+        "add_part_to_job({\"job_id\":\"J1041\",\"part_id\":\"P001\",\"quantity\":1})"
+      ],
+      "heard": "Splendor mein engine oil badalna hai. 1 L tel dal do.",
+      "reply": "Engine oil daal diya, J1041 mein. Total 449 rupees hua hai.",
+      "tokens": 10222,
+      "usd": 0.00734,
+      "errors": [],
+      "self_corrections": 0
+    },
+    {
+      "id": "mix-hi-te",
+      "lang": "Hindi+Telugu switch",
+      "snr": "0",
+      "pass": true,
+      "checks": [
+        {
+          "name": "search_parts",
+          "ok": true
+        }
+      ],
+      "act_ms": 357,
+      "speak_ms": 908,
+      "calls": [
+        "search_parts({\"query\":\"air filter\",\"vehicle_model\":\"Hero Splendor Plus\"})"
+      ],
+      "heard": "Splendor ke liye air filter hai kya?",
+      "reply": "Haan, Splendor ka air filter stock mein 6 hai, 180 rupaye ka ek hai.",
+      "tokens": 4957,
+      "usd": 0.00335,
+      "errors": [],
+      "self_corrections": 0
+    }
+  ],
+  "full": [
+    {
+      "snr": "clean",
+      "completed": 6,
+      "of": 6,
+      "missing": [],
+      "invoice_total": 1345.2,
+      "tool_calls": 10,
+      "turns": [
+        {
+          "text": "Bhai TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai, general service bhi.",
+          "speak_ms": 1276
+        },
+        {
+          "text": "Brake shoe aur engine oil daal do, labour bhi general service aur brake job laga do.",
+          "speak_ms": 1591
+        },
+        {
+          "text": "Total kitna hua? Suresh garu ko WhatsApp pe estimate bhej do.",
+          "speak_ms": 1519
+        },
+        {
+          "text": "Ho gaya kaam. Bill bana do, poora UPI se diya.",
+          "speak_ms": 1508
+        },
+        {
+          "text": "Haan, UPI.",
+          "speak_ms": 773
+        }
+      ],
+      "tokens": 74212,
+      "usd": 0.07575,
+      "errors": [],
+      "cost_split": {
+        "in_TEXT": {
+          "tokens": 47251,
+          "usd": 0.02363
+        },
+        "in_AUDIO": {
+          "tokens": 10467,
+          "usd": 0.0314
+        },
+        "thoughts": {
+          "tokens": 1076,
+          "usd": 0.00215
+        },
+        "out_AUDIO": {
+          "tokens": 867,
+          "usd": 0.0104
+        }
+      }
+    },
+    {
+      "snr": "10",
+      "completed": 6,
+      "of": 6,
+      "missing": [],
+      "invoice_total": 1345.2,
+      "tool_calls": 10,
+      "turns": [
+        {
+          "text": "Bhai TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai, general service bhi.",
+          "speak_ms": 1961
+        },
+        {
+          "text": "Brake shoe aur engine oil daal do, labour bhi general service aur brake job laga do.",
+          "speak_ms": 1854
+        },
+        {
+          "text": "Total kitna hua? Suresh garu ko WhatsApp pe estimate bhej do.",
+          "speak_ms": 1477
+        },
+        {
+          "text": "Ho gaya kaam. Bill bana do, poora UPI se diya.",
+          "speak_ms": 1351
+        },
+        {
+          "text": "Haan, UPI.",
+          "speak_ms": 799
+        }
+      ],
+      "tokens": 78475,
+      "usd": 0.07504,
+      "errors": [],
+      "cost_split": {
+        "in_TEXT": {
+          "tokens": 50977,
+          "usd": 0.02549
+        },
+        "in_AUDIO": {
+          "tokens": 9836,
+          "usd": 0.02951
+        },
+        "thoughts": {
+          "tokens": 874,
+          "usd": 0.00175
+        },
+        "out_AUDIO": {
+          "tokens": 786,
+          "usd": 0.00943
+        }
+      }
+    },
+    {
+      "snr": "0",
+      "completed": 6,
+      "of": 6,
+      "missing": [],
+      "invoice_total": 1345.2,
+      "tool_calls": 10,
+      "turns": [
+        {
+          "text": "Bhai TS 09 EK 4521 aayi hai, brake se awaaz aa rahi hai, general service bhi.",
+          "speak_ms": 1496
+        },
+        {
+          "text": "Brake shoe aur engine oil daal do, labour bhi general service aur brake job laga do.",
+          "speak_ms": 1856
+        },
+        {
+          "text": "Total kitna hua? Suresh garu ko WhatsApp pe estimate bhej do.",
+          "speak_ms": 919
+        },
+        {
+          "text": "Ho gaya kaam. Bill bana do, poora UPI se diya.",
+          "speak_ms": 1695
+        },
+        {
+          "text": "Haan, UPI.",
+          "speak_ms": 684
+        }
+      ],
+      "tokens": 59531,
+      "usd": 0.06032,
+      "errors": [],
+      "cost_split": {
+        "in_TEXT": {
+          "tokens": 38404,
+          "usd": 0.0192
+        },
+        "in_AUDIO": {
+          "tokens": 7494,
+          "usd": 0.02248
+        },
+        "thoughts": {
+          "tokens": 669,
+          "usd": 0.00134
+        },
+        "out_AUDIO": {
+          "tokens": 884,
+          "usd": 0.01061
+        }
+      }
+    }
+  ]
+}
